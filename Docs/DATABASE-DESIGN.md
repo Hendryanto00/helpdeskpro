@@ -2,7 +2,7 @@
 ## HelpDeskPro
 
 **Status:** Draft 1.0 | **Tanggal:** 7 Desember 2026  
-**DBMS:** MariaDB (driver Laravel Rust `database-mysql`, URL `mariadb://`)
+**DBMS:** MariaDB (driver Laravel Rust `database-mysql`; server lokal 10.4.28 menggunakan URL `mysql://` untuk kompatibilitas tanpa `INSERT ... RETURNING`)
 
 ## 1. Prinsip Desain
 - Gunakan primary key internal (misalnya BIGINT) dan unique business key untuk nomor tiket/kode aset.

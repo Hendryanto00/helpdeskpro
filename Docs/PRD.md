@@ -85,7 +85,7 @@ Satu akun dapat memiliki lebih dari satu izin sesuai kebijakan organisasi. Matri
 - Rendering antarmuka: Inertia v3 + React + TypeScript, mengikuti starter aplikasi.
 - Styling: Tailwind CSS.
 - Interaktivitas: React dengan navigasi dan form Inertia.
-- Database: MariaDB melalui driver `database-mysql` dengan URL `mariadb://`.
+- Database: MariaDB melalui driver `database-mysql`. Server lokal 10.4.28 menggunakan URL `mysql://` untuk kompatibilitas karena belum mendukung `INSERT ... RETURNING` yang digunakan dialek MariaDB framework.
 - Asset/build pipeline: Vite.
 - Desain aplikasi menggunakan pendekatan modular agar domain tiket dan aset dapat dikembangkan terpisah.
 

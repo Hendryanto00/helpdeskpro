@@ -1,5 +1,19 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+## HelpDeskPro — autentikasi
+
+Frontend menggunakan Inertia v3, React, TypeScript, dan Tailwind. Database lokal MariaDB 10.4.28 memakai `DB_CONNECTION=mysql` dan URL `mysql://` agar tidak menggunakan `INSERT ... RETURNING` yang belum didukung server tersebut. Untuk pengembangan lokal, gunakan `SESSION_DRIVER=file` dan `CACHE_STORE=memory` karena SQL upsert sesi/cache dari dialek MySQL framework belum kompatibel dengan MariaDB 10.4. Cache memori dan penghitung percobaan login reset saat server dimulai ulang serta tidak dibagikan antarproses. Produksi perlu penyimpanan sesi/cache bersama yang kompatibel, misalnya Redis, atau database versi yang didukung dan sudah diuji.
+
+Setelah menyiapkan `.env`, jalankan:
+
+```sh
+cargo run -- migrate
+cargo run -- admin:create
+npm run build
+```
+
+Perintah `admin:create` meminta nama, email, dan password minimal 12 karakter melalui prompt tersembunyi. Akun duplikat ditolak; tidak ada password admin bawaan. Buka `/login` untuk masuk. Akun nonaktif ditolak saat login dan akses sesi yang sudah ada dihentikan. Setiap akun menyimpan beberapa role; pengelolaan pengguna dan kebijakan akses per fitur dikembangkan pada tahap berikutnya.
+
 ## About Laravel
 
 Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:

@@ -27,7 +27,7 @@ async fn create_admin(console: &mut Console) -> laravel::Result<()> {
     let admin = NewAdmin {
         name: name.trim().to_owned(),
         email: email.trim().to_lowercase(),
-        password: password.try_into()?,
+        password: password.into(),
     };
     admin.validate().await?;
 
