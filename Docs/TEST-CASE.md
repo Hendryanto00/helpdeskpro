@@ -65,6 +65,21 @@ Sumber tes tahap 3: `tests/ticket_categories.rs`. Status **Not Run**: hanya diko
 | TC-TKT-15 | Lampiran valid | Unggah file sesuai batas | File tersimpan dan dapat diakses sesuai izin |
 | TC-TKT-16 | Lampiran tidak valid | Unggah tipe/ukuran terlarang | Ditolak dan pesan validasi tampil |
 
+### Implementasi Tiket Dasar (Tahap 4)
+
+Sumber tes: `tests/tickets.rs`. Status **Not Run**: sumber tes dikompilasi dan diperiksa lint tanpa dieksekusi, sesuai preferensi pengguna.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-TKT-BASE-01 | Guest membuka daftar/form/detail atau mengirim tiket | Login diwajibkan |
+| TC-TKT-BASE-02 | Buat tiket valid dengan payload requester/status/nomor palsu | Pelapor dari sesi, status Open, nomor HD-ULID unik, assignee kosong |
+| TC-TKT-BASE-03 | Dua tiket dibuat | Nomor berbeda; masing-masing memiliki histori awal serta audit |
+| TC-TKT-BASE-04 | Kategori nonaktif/tidak ada, field kosong, prioritas invalid, batas panjang terlampaui | Input ditolak tanpa tiket/histori/audit parsial |
+| TC-TKT-BASE-05 | Pengguna lain termasuk admin membuka tiket dan memalsukan filter requester | Detail 404; daftar hanya tiket milik sesi |
+| TC-TKT-BASE-06 | Cari dan filter, urutkan terbaru/terlama, lanjut halaman | Data terurut stabil, 15 baris per halaman, filter bertahan |
+| TC-TKT-BASE-07 | Kategori dinonaktifkan setelah tiket dibuat | Tiket lama tetap terbaca, tiket baru pada kategori itu ditolak |
+| TC-TKT-BASE-08 | Tidak ada kategori aktif atau tidak ada tiket | Empty state menjelaskan langkah berikutnya |
+
 ## 5. Test Case — Aset
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |

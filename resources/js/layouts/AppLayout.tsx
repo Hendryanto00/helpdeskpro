@@ -17,6 +17,8 @@ export default function AppLayout({ title, children }: { title: string; children
                     </Link>
                     <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-5 text-sm font-medium">
                         <Link href="/dashboard">Beranda</Link>
+                        <Link href="/tickets">Tiket Saya</Link>
+                        <Link href="/tickets/create">Buat Tiket</Link>
                         {can_manage_users && <Link href="/users">Pengguna</Link>}
                         {can_manage_ticket_categories && <Link href="/ticket-categories">Kategori Tiket</Link>}
                         <Form action="/logout" method="post">

@@ -1,7 +1,9 @@
 mod role;
+mod ticket;
 mod ticket_category;
 mod user;
 
 pub use role::Role;
+pub use ticket::{Ticket, TicketPolicy, TicketPriority, TicketStatus, TicketStatusHistory};
 pub use ticket_category::{TicketCategory, TicketCategoryFactory, TicketCategoryPolicy};
 pub use user::{User, UserFactory, UserPolicy};

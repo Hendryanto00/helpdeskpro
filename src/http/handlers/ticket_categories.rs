@@ -27,7 +27,7 @@ pub struct StoreCategory {
 #[laravel::input(fills = TicketCategory)]
 #[validate(authorize(TicketCategoryPolicy::manage))]
 pub struct UpdateCategory {
-    #[validate(required, max_length(100), unique(TicketCategory::name, ignore = route("category")))]
+    #[validate(required, max_length(100), unique(TicketCategory::name, ignore = route("ticket_category")))]
     name: String,
     #[validate(max_length(2000))]
     description: Option<String>,

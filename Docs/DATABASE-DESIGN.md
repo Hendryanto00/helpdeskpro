@@ -54,6 +54,10 @@ Implementasi tahap 3: `is_active` default true; nama wajib dan maksimal 100 kara
 | closed_at | DATETIME | Nullable |
 | created_at, updated_at | TIMESTAMP |  |
 
+Implementasi tahap 4 menggunakan `ticket_number=HD-<ULID>` sepanjang 29 karakter dengan unique constraint; nomor ini bukan urutan tahunan. Prioritas dan status disimpan sebagai teks snake_case melalui enum Rust. `requester_id`, nomor, dan status awal `open` ditetapkan server. Relasi user dan kategori menggunakan foreign key dengan pembatasan penghapusan. `asset_id` belum ditambahkan karena tabel aset mengikuti tahap terpisah; kolom di atas merupakan rancangan MVP lengkap. `assignee_id`, `resolved_at`, dan `closed_at` sudah nullable untuk alur penanganan berikutnya.
+
+Pembuatan tiket, histori awal, dan audit bersifat atomik. Kategori dipilih dari kategori aktif dan diperiksa kembali di dalam transaksi menggunakan shared lock. Data pengguna lain tidak masuk query daftar Tiket Saya, dan policy detail menolak akses lintas pemilik dengan 404.
+
 ### ticket_comments
 `id` PK, `ticket_id` FK, `user_id` FK, `body` TEXT, `visibility` VARCHAR/ENUM (`public`, `internal`), timestamps.
 
@@ -62,6 +66,8 @@ Implementasi tahap 3: `is_active` default true; nama wajib dan maksimal 100 kara
 
 ### ticket_status_histories
 `id` PK, `ticket_id` FK, `changed_by` FK users nullable, `old_status`, `new_status`, `note` TEXT nullable, `created_at`.
+
+Histori pertama pada tahap 4 memiliki `old_status=null`, `new_status=open`, dan `changed_by` dari pengguna yang membuat tiket. Tabel tidak memakai `updated_at` karena histori merupakan catatan peristiwa.
 
 ### asset_categories
 `id` PK, `name` UNIQUE, `description` nullable, `is_active`, timestamps.
