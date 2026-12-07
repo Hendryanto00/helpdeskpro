@@ -2,7 +2,11 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
-    const { can_manage_users, status } = usePage<{ can_manage_users: boolean; status?: string }>().props;
+    const { can_manage_users, can_manage_ticket_categories, status } = usePage<{
+        can_manage_users: boolean;
+        can_manage_ticket_categories: boolean;
+        status?: string;
+    }>().props;
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
             <Head title={`${title} — HelpDeskPro`} />
@@ -11,9 +15,10 @@ export default function AppLayout({ title, children }: { title: string; children
                     <Link href="/dashboard" className="font-semibold text-indigo-600">
                         HelpDeskPro
                     </Link>
-                    <nav aria-label="Navigasi utama" className="flex items-center gap-5 text-sm font-medium">
+                    <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-5 text-sm font-medium">
                         <Link href="/dashboard">Beranda</Link>
                         {can_manage_users && <Link href="/users">Pengguna</Link>}
+                        {can_manage_ticket_categories && <Link href="/ticket-categories">Kategori Tiket</Link>}
                         <Form action="/logout" method="post">
                             {({ processing }) => (
                                 <button

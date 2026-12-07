@@ -20,6 +20,8 @@ Pemeriksaan izin dilakukan pada server. Administrator tidak dapat menonaktifkan 
 
 Pengembangan lokal dapat dijalankan dengan `laravel dev`. Tes tidak dijalankan otomatis oleh perintah ini. `cargo clippy --all-targets` hanya mengompilasi sumber tes; `cargo test` mengeksekusi tes dan membuat database bernomor untuk isolasi.
 
+Administrator juga dapat membuka **Kategori Tiket** (`/ticket-categories`) untuk menambah kategori, mengubah nama/deskripsi, mencari berdasarkan nama, memfilter status, dan mengaktifkan atau menonaktifkan kategori. Nama kategori unik, maksimal 100 karakter; deskripsi opsional, maksimal 2.000 karakter. Daftar menggunakan pagination 15 baris dan mempertahankan filter saat berpindah halaman. Kategori tidak dihapus; perubahan disimpan bersama audit dalam transaksi. Tabel kategori dimulai kosong agar administrator menentukan kategori yang sesuai organisasi. Penggunaan kategori aktif pada formulir tiket akan dihubungkan pada tahap tiket.
+
 ## About Laravel
 
 Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:

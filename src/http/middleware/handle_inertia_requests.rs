@@ -17,6 +17,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         };
         Ok(props! {
             can_manage_users,
+            can_manage_ticket_categories => can_manage_users,
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })

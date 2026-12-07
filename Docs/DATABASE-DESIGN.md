@@ -35,6 +35,8 @@ Otorisasi saat ini menggunakan policy aplikasi, tanpa tabel permissions terpisah
 ### ticket_categories
 `id` PK, `name` VARCHAR(100) UNIQUE, `description` TEXT nullable, `is_active` BOOLEAN, timestamps.
 
+Implementasi tahap 3: `is_active` default true; nama wajib dan maksimal 100 karakter, deskripsi opsional maksimal 2.000 karakter pada validasi server. Kategori dinonaktifkan melalui form edit tanpa penghapusan record. Pembuatan dan perubahan dicatat pada `activity_logs` dengan `subject_type=ticket_category`, nilai sebelum/sesudah, serta aktor dalam transaksi yang sama.
+
 ### tickets
 | Kolom | Tipe konseptual | Aturan |
 |---|---|---|

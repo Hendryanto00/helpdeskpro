@@ -30,6 +30,20 @@ Status hasil: Not Run, Pass, Fail, Blocked. Pengujian dilakukan pada lingkungan 
 
 Implementasi tahap 2 menambahkan sumber tes `tests/users.rs` dan menyesuaikan `tests/admin_command.rs`. Tes belum dieksekusi sesuai permintaan untuk tidak menjalankan `cargo test`; status skenario tetap **Not Run**. Kompilasi/lint tes tidak mengeksekusi pengujiannya.
 
+### Kategori Tiket (Tahap 3)
+
+| ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
+|---|---|---|---|
+| TC-CAT-01 | Akses pengelolaan | Guest/non-admin mengakses daftar, form, atau mengirim perubahan | Guest diarahkan login; non-admin ditolak server |
+| TC-CAT-02 | Tambah kategori | Admin mengisi nama unik, deskripsi opsional, dan status | Kategori tersimpan bersama audit pembuatan |
+| TC-CAT-03 | Data tidak valid | Kirim nama kosong/duplikat/>100 karakter atau deskripsi >2.000 karakter | Validasi gagal tanpa data atau audit parsial |
+| TC-CAT-04 | Edit kategori | Admin mengubah nama/deskripsi atau menyimpan nama lama | Perubahan tersimpan; nama sendiri tidak dianggap duplikat |
+| TC-CAT-05 | Status kategori | Nonaktifkan lalu aktifkan lagi melalui form edit | Record tetap ada; status serta audit diperbarui |
+| TC-CAT-06 | Cari/filter/pagination | Cari nama, pilih status, lalu lanjut halaman | Hasil cocok; filter bertahan; halaman maksimum 15 baris |
+| TC-CAT-07 | Hasil kosong | Cari nama yang tidak ada | Empty state dan tindakan reset tersedia |
+
+Sumber tes tahap 3: `tests/ticket_categories.rs`. Status **Not Run**: hanya dikompilasi/lint, tidak dieksekusi sesuai preferensi pengguna.
+
 ## 4. Test Case — Tiket
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
