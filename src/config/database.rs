@@ -8,7 +8,7 @@ fn database(env: &Env) -> Database {
     database
         .add_connection(
             "mysql",
-            ConnectionConfig::new("mariadb://root@127.0.0.1:3306/helpdeskpro"),
+            ConnectionConfig::new("mysql://root@127.0.0.1:3306/helpdeskpro"),
         )
         .apply_env(env);
 

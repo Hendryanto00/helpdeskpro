@@ -1,5 +1,5 @@
-use laravel::http::middleware::PreventRequestForgery;
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{dashboard, sessions};
