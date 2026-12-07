@@ -19,6 +19,16 @@ Status hasil: Not Run, Pass, Fail, Blocked. Pengujian dilakukan pada lingkungan 
 | TC-AUTH-04 | Logout | Klik logout | Sesi berakhir dan halaman terlindungi tidak dapat diakses |
 | TC-AUTH-05 | Akses lintas role | Requester membuka URL admin | Akses ditolak |
 | TC-AUTH-06 | Akses tiket pengguna lain | Requester mengakses tiket milik user lain | Data tidak ditampilkan dan akses ditolak |
+| TC-USR-01 | Buat pengguna | Admin mengisi nama, email unik, password minimal 12 karakter, dan role | Akun serta pivot role tersimpan dan audit dibuat |
+| TC-USR-02 | Edit email sendiri | Admin mengubah email dari menu Pengguna | Email diperbarui; password sama dan role tetap |
+| TC-USR-03 | Beberapa role | Admin memilih Requester dan Asset Manager | Kedua role terhubung melalui role_user |
+| TC-USR-04 | Nonaktifkan akun | Admin menonaktifkan pengguna lain | Login ditolak dan sesi lama kehilangan akses |
+| TC-USR-05 | Proteksi akun sendiri | Admin mencoba nonaktifkan atau melepas role Administrator sendiri | Ditolak dan data akun tidak berubah |
+| TC-USR-06 | Pembatasan pengelolaan | Pengguna bukan admin membuka URL/form Pengguna | Server menolak baca maupun tulis |
+| TC-USR-07 | Data invalid | Kirim email duplikat, role kosong/tidak ada, atau password terlalu pendek | Validasi gagal tanpa perubahan parsial |
+| TC-USR-08 | Pencarian dan pagination | Cari nama/email dan lanjut halaman | Hasil sesuai pencarian dan filter bertahan pada tautan halaman |
+
+Implementasi tahap 2 menambahkan sumber tes `tests/users.rs` dan menyesuaikan `tests/admin_command.rs`. Tes belum dieksekusi sesuai permintaan untuk tidak menjalankan `cargo test`; status skenario tetap **Not Run**. Kompilasi/lint tes tidak mengeksekusi pengujiannya.
 
 ## 4. Test Case — Tiket
 

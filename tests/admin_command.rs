@@ -16,7 +16,7 @@ async fn admin_command_creates_an_active_administrator(app: Application) -> lara
         .await?
         .unwrap();
     assert!(admin.is_active);
-    assert!(admin.roles.0.contains(&"administrator".to_owned()));
+    assert!(admin.is_administrator().await?);
     app.post("/login")
         .form([("email", "admin@example.com"), ("password", "secure-admin-password")])
         .await

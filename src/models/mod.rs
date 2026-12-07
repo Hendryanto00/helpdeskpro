@@ -1,3 +1,5 @@
+mod role;
 mod user;
 
-pub use user::{User, UserFactory};
+pub use role::Role;
+pub use user::{User, UserFactory, UserPolicy};

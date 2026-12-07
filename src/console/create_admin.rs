@@ -3,7 +3,7 @@ use laravel::hash::Password;
 use laravel::model::create;
 use laravel::validation::Validate;
 
-use crate::models::User;
+use crate::models::{Role, User};
 
 #[derive(Validate)]
 struct NewAdmin {
@@ -31,11 +31,20 @@ async fn create_admin(console: &mut Console) -> laravel::Result<()> {
     };
     admin.validate().await?;
 
-    create!(User {
-        name: admin.name,
-        email: admin.email,
-        password: admin.password,
-        roles: laravel::db::Json(vec!["administrator".to_owned()]),
+    laravel::db::transaction(async |_| {
+        let role = Role::query()
+            .filter(Role::slug.eq("administrator"))
+            .first()
+            .await?
+            .ok_or_else(|| laravel::Error::msg("Jalankan migrasi role terlebih dahulu."))?;
+        let user = create!(User {
+            name: admin.name,
+            email: admin.email,
+            password: admin.password,
+        })
+        .await?;
+        user.roles().attach(&role).await?;
+        Ok(())
     })
     .await?;
 

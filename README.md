@@ -12,7 +12,13 @@ cargo run -- admin:create
 npm run build
 ```
 
-Perintah `admin:create` meminta nama, email, dan password minimal 12 karakter melalui prompt tersembunyi. Akun duplikat ditolak; tidak ada password admin bawaan. Buka `/login` untuk masuk. Akun nonaktif ditolak saat login dan akses sesi yang sudah ada dihentikan. Setiap akun menyimpan beberapa role; pengelolaan pengguna dan kebijakan akses per fitur dikembangkan pada tahap berikutnya.
+Perintah `admin:create` meminta nama, email, dan password minimal 12 karakter melalui prompt tersembunyi. Akun duplikat ditolak; tidak ada password admin bawaan. Buka `/login` untuk masuk. Akun nonaktif ditolak saat login dan akses sesi yang sudah ada dihentikan.
+
+Administrator dapat membuka menu **Pengguna** (`/users`) untuk mencari akun, membuat akun, mengubah nama/email, mengatur beberapa role, dan mengaktifkan atau menonaktifkan akun. Role disimpan di tabel `roles` melalui pivot `role_user`; migrasi memindahkan role JSON lama sebelum menghapus kolomnya. Lima role awal: Administrator, Requester, IT Support, Supervisor, dan Asset Manager. Role ini tetap; pembuatan role kustom belum tersedia.
+
+Pemeriksaan izin dilakukan pada server. Administrator tidak dapat menonaktifkan atau menghapus role Administrator dari akunnya sendiri. Perubahan akun dan assignment role disimpan dalam transaksi bersama audit `activity_logs`; password tidak dicatat dalam audit. Mengubah email tidak mengubah password.
+
+Pengembangan lokal dapat dijalankan dengan `laravel dev`. Tes tidak dijalankan otomatis oleh perintah ini. `cargo clippy --all-targets` hanya mengompilasi sumber tes; `cargo test` mengeksekusi tes dan membuat database bernomor untuk isolasi.
 
 ## About Laravel
 

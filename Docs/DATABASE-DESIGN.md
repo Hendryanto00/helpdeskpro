@@ -24,7 +24,13 @@
 | is_active | BOOLEAN | Default true |
 | created_at, updated_at | TIMESTAMP |  |
 
-Role/permission dapat menggunakan tabel `roles`, `permissions`, `role_user`, dan `permission_role`, atau mekanisme otorisasi setara yang dipilih saat implementasi.
+### roles dan role_user
+
+Implementasi tahap 2 menggunakan `roles`: `id` BIGINT PK, `slug` VARCHAR(50) UNIQUE, dan `name` VARCHAR(100). Lima slug awal: `administrator`, `requester`, `it_support`, `supervisor`, dan `asset_manager`.
+
+Tabel `role_user` memiliki `role_id` FK roles dan `user_id` FK users, unique gabungan `(role_id, user_id)`, serta indeks `user_id`. Satu akun dapat memiliki beberapa role. Role lama dari JSON `users.roles` dipindahkan ke pivot sebelum kolom JSON dihapus. Role tidak dikenal menghentikan migrasi agar akses lama tidak hilang diam-diam.
+
+Otorisasi saat ini menggunakan policy aplikasi, tanpa tabel permissions terpisah. Pengelolaan akun hanya untuk Administrator aktif; admin tidak boleh menonaktifkan atau melepas role Administrator dari akun sendiri.
 
 ### ticket_categories
 `id` PK, `name` VARCHAR(100) UNIQUE, `description` TEXT nullable, `is_active` BOOLEAN, timestamps.

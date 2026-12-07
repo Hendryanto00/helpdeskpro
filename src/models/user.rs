@@ -1,6 +1,6 @@
-use laravel::auth::{Authenticatable, RememberToken};
+use laravel::auth::{Authenticatable, RememberToken, policy};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsToMany, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 #[model]
@@ -11,8 +11,8 @@ pub struct User {
     pub email: String,
     #[default]
     pub is_active: bool,
-    #[default]
-    pub roles: laravel::db::Json<Vec<String>>,
+    #[belongs_to_many]
+    pub roles: BelongsToMany<super::Role>,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: PasswordHash,
@@ -20,6 +20,25 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl User {
+    pub async fn is_administrator(&self) -> laravel::Result<bool> {
+        self.roles()
+            .query()
+            .filter(super::Role::slug.eq("administrator"))
+            .exists()
+            .await
+    }
+}
+
+pub struct UserPolicy;
+
+#[policy]
+impl UserPolicy {
+    pub async fn manage(user: &User) -> laravel::Result<bool> {
+        Ok(user.is_active && user.is_administrator().await?)
+    }
 }
 
 #[factory(User)]

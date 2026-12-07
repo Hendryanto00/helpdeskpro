@@ -9,7 +9,14 @@ impl inertia::Middleware for HandleInertiaRequests {
     }
 
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
+        let user: Option<crate::models::User> = request.user().await?;
+        let can_manage_users = if let Some(user) = &user {
+            user.is_active && user.is_administrator().await?
+        } else {
+            false
+        };
         Ok(props! {
+            can_manage_users,
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })

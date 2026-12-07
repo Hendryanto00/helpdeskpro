@@ -7,6 +7,8 @@ Diagram berikut menggambarkan relasi konseptual inti. Detail kolom berada pada D
 
 ```mermaid
 erDiagram
+    USERS ||--o{ ROLE_USER : has
+    ROLES ||--o{ ROLE_USER : grants
     USERS ||--o{ TICKETS : requests
     USERS o|--o{ TICKETS : assigned_to
     TICKET_CATEGORIES ||--o{ TICKETS : categorizes
@@ -31,6 +33,15 @@ erDiagram
     USERS ||--o{ NOTIFICATIONS : receives
     USERS o|--o{ ACTIVITY_LOGS : performs
 
+    ROLES {
+        bigint id PK
+        varchar slug UK
+        varchar name
+    }
+    ROLE_USER {
+        bigint role_id FK
+        bigint user_id FK
+    }
     USERS {
         bigint id PK
         varchar name
@@ -127,6 +138,6 @@ erDiagram
 
 ## Catatan
 - `o|` menunjukkan relasi opsional pada sisi yang bersangkutan.
-- Relasi role/permission tidak ditampilkan karena implementasinya masih dapat menggunakan tabel pivot atau mekanisme otorisasi setara.
+- Role menggunakan pivot `role_user` dengan unique gabungan `(role_id, user_id)`. Izin tindakan diperiksa melalui policy aplikasi.
 - `ticket_attachments` dapat dikaitkan langsung ke tiket; `comment_id` opsional bila lampiran melekat pada komentar tertentu.
 - Kardinalitas assignment aktif perlu dijaga oleh aturan bisnis dan transaksi.
