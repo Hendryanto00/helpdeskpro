@@ -6,7 +6,10 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Ticket, TicketCategory, TicketPolicy, TicketPriority, TicketStatus, TicketStatusHistory, User};
+use crate::models::{
+    Ticket, TicketAssignmentHistory, TicketCategory, TicketPolicy, TicketPriority, TicketStatus, TicketStatusHistory,
+    User,
+};
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -138,15 +141,48 @@ pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreTicket>)
 
 pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result<Page> {
     actor.authorize(TicketPolicy::view, &ticket).await?;
+    let ticket = Ticket::query()
+        .filter(Ticket::id.eq(ticket.id))
+        .with((Ticket::category, Ticket::requester, Ticket::assignee))
+        .first()
+        .await?
+        .or_abort(404)?;
     let category = TicketCategory::find_or_fail(ticket.category_id).await?;
+    let requester = User::find_or_fail(ticket.requester_id).await?;
+    let assignee = if let Some(assignee_id) = ticket.assignee_id {
+        Some(User::find_or_fail(assignee_id).await?)
+    } else {
+        None
+    };
     let histories = TicketStatusHistory::query()
         .filter(TicketStatusHistory::ticket_id.eq(ticket.id))
         .order_by(TicketStatusHistory::id)
         .get()
         .await?;
+    let assignment_histories = TicketAssignmentHistory::query()
+        .filter(TicketAssignmentHistory::ticket_id.eq(ticket.id))
+        .with((TicketAssignmentHistory::assignee, TicketAssignmentHistory::assigned_by))
+        .order_by(TicketAssignmentHistory::id)
+        .get()
+        .await?;
+    let back_url = if actor.can_view_ticket_queue().await? {
+        "/tickets/queue"
+    } else {
+        "/tickets"
+    };
+    let back_label = if actor.can_view_ticket_queue().await? {
+        "Kembali ke Antrean"
+    } else {
+        "Kembali ke Tiket Saya"
+    };
     Ok(inertia::render(
         "tickets/Show",
-        props! { ticket, category, histories, requester_name => &actor.name },
+        props! {
+            ticket, category, histories, assignment_histories,
+            requester_name => requester.name,
+            assignee_name => assignee.map(|user| user.name),
+            back_url, back_label
+        },
     ))
 }
 

@@ -42,7 +42,7 @@ Implementasi tahap 2 menambahkan sumber tes `tests/users.rs` dan menyesuaikan `t
 | TC-CAT-06 | Cari/filter/pagination | Cari nama, pilih status, lalu lanjut halaman | Hasil cocok; filter bertahan; halaman maksimum 15 baris |
 | TC-CAT-07 | Hasil kosong | Cari nama yang tidak ada | Empty state dan tindakan reset tersedia |
 
-Sumber tes tahap 3: `tests/ticket_categories.rs`. Status **Not Run**: hanya dikompilasi/lint, tidak dieksekusi sesuai preferensi pengguna.
+Sumber tes tahap 3: `tests/ticket_categories.rs`. Hasil verifikasi regresi terakhir: **Pass** — 5 tes lulus.
 
 ## 4. Test Case — Tiket
 
@@ -67,7 +67,7 @@ Sumber tes tahap 3: `tests/ticket_categories.rs`. Status **Not Run**: hanya diko
 
 ### Implementasi Tiket Dasar (Tahap 4)
 
-Sumber tes: `tests/tickets.rs`. Status **Not Run**: sumber tes dikompilasi dan diperiksa lint tanpa dieksekusi, sesuai preferensi pengguna.
+Sumber tes: `tests/tickets.rs`. Hasil verifikasi regresi terakhir: **Pass** — 6 tes lulus.
 
 | ID | Skenario | Hasil yang diharapkan |
 |---|---|---|
@@ -79,6 +79,21 @@ Sumber tes: `tests/tickets.rs`. Status **Not Run**: sumber tes dikompilasi dan d
 | TC-TKT-BASE-06 | Cari dan filter, urutkan terbaru/terlama, lanjut halaman | Data terurut stabil, 15 baris per halaman, filter bertahan |
 | TC-TKT-BASE-07 | Kategori dinonaktifkan setelah tiket dibuat | Tiket lama tetap terbaca, tiket baru pada kategori itu ditolak |
 | TC-TKT-BASE-08 | Tidak ada kategori aktif atau tidak ada tiket | Empty state menjelaskan langkah berikutnya |
+
+### Antrean dan Penugasan (Tahap 5)
+
+Sumber tes: `tests/ticket_assignments.rs`.
+Hasil verifikasi terakhir: **Pass** — 3 tes lulus; regresi kategori dan tiket tahap 4 juga lulus.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-TKT-QUEUE-01 | IT Support dan Supervisor membuka antrean | Keduanya melihat tiket Open; requester tidak memiliki akses |
+| TC-TKT-QUEUE-02 | Buka daftar Tiket Ditugaskan | IT Support hanya melihat tugasnya; Supervisor melihat semua tiket Assigned |
+| TC-TKT-QUEUE-03 | Supervisor menetapkan IT Support aktif | Assignee tersimpan; status berubah Open → Assigned; histori status dan assignment mencatat aktor, petugas, serta waktu |
+| TC-TKT-QUEUE-04 | Supervisor memilih pengguna bukan IT Support | Validasi gagal dan tiket tetap Open tanpa histori assignment |
+| TC-TKT-QUEUE-05 | IT Support mengambil tiket Open | Petugas menjadi assignee; status Assigned dan histori menyimpan petugas serta aktor yang sama |
+| TC-TKT-QUEUE-06 | Supervisor mencoba mengambil tiket langsung | Ditolak; tindakan claim hanya untuk IT Support |
+| TC-TKT-QUEUE-07 | IT Support membuka tiket Assigned milik petugas lain | Akses ditolak dengan 404 |
 
 ## 5. Test Case — Aset
 

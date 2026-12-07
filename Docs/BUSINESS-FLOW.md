@@ -38,11 +38,11 @@ flowchart TD
 7. Sistem menampilkan detail tiket dan notifikasi keberhasilan.
 
 ## 3. Alur Penugasan dan Penanganan
-1. IT Support membuka antrean tiket.
-2. Petugas memeriksa deskripsi, kategori, prioritas, dan lampiran.
-3. Petugas atau Supervisor menetapkan penanggung jawab.
-4. Sistem mencatat penugasan dan mengubah status menjadi Assigned.
-5. Petugas memulai pekerjaan dan mengubah status menjadi In Progress.
+1. IT Support dan Supervisor membuka antrean tiket berstatus Open.
+2. Supervisor memeriksa deskripsi, kategori, prioritas, dan lampiran, lalu menetapkan petugas IT Support aktif; atau IT Support mengambil tiket untuk dirinya sendiri.
+3. Sistem mengunci tiket dan memastikan status masih Open sebelum menyimpan penugasan.
+4. Sistem mencatat petugas, aktor, dan waktu pada histori penugasan serta mengubah status menjadi Assigned dalam satu transaksi.
+5. Petugas melihat tiket pada daftar Tiket Ditugaskan, lalu memulai pekerjaan dan mengubah status menjadi In Progress.
 6. Jika memerlukan informasi requester, petugas mengubah status menjadi Pending dan menambahkan balasan publik.
 7. Setelah informasi diterima, tiket dilanjutkan ke In Progress.
 8. Petugas mencatat tindakan dan solusi, kemudian mengubah status menjadi Resolved.
@@ -92,7 +92,7 @@ flowchart TD
 ## 9. Status Tiket dan Transisi
 | Status asal | Status tujuan | Aktor yang diizinkan | Catatan |
 |---|---|---|---|
-| Open | Assigned | IT Support / Supervisor | Penanggung jawab ditetapkan |
+| Open | Assigned | Supervisor menetapkan IT Support / IT Support mengambil tiket | Petugas, aktor, dan waktu dicatat pada histori penugasan |
 | Open | In Progress | IT Support berwenang | Jika penugasan implisit diperbolehkan |
 | Assigned | In Progress | Petugas yang ditugaskan / Supervisor | Penanganan dimulai |
 | In Progress | Pending | Petugas | Menunggu informasi/aksi eksternal |

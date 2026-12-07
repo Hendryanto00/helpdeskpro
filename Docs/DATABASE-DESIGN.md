@@ -69,6 +69,11 @@ Pembuatan tiket, histori awal, dan audit bersifat atomik. Kategori dipilih dari 
 
 Histori pertama pada tahap 4 memiliki `old_status=null`, `new_status=open`, dan `changed_by` dari pengguna yang membuat tiket. Tabel tidak memakai `updated_at` karena histori merupakan catatan peristiwa.
 
+### ticket_assignment_histories
+`id` PK, `ticket_id` FK, `assignee_id` FK users, `assigned_by_id` FK users, `created_at`. Setiap perubahan penugasan disimpan terpisah dari histori status agar petugas tujuan, aktor, dan waktu selalu dapat ditelusuri. Penugasan dan transisi `Open → Assigned` beserta histori keduanya disimpan atomik.
+
+Implementasi tahap 5 menampilkan antrean Open untuk IT Support dan Supervisor. Supervisor hanya dapat menetapkan pengguna aktif ber-role `it_support`; IT Support hanya dapat mengambil tiket Open untuk dirinya sendiri. Daftar Tiket Ditugaskan membatasi IT Support ke tiket miliknya, sedangkan Supervisor dapat melihat seluruh tiket Assigned. Transisi dan histori assignment juga menulis aksi `ticket.assigned` ke `activity_logs` dalam transaksi yang sama.
+
 ### asset_categories
 `id` PK, `name` UNIQUE, `description` nullable, `is_active`, timestamps.
 

@@ -1,6 +1,10 @@
+pub mod assigned_tickets;
 pub mod dashboard;
 pub mod sessions;
+pub mod ticket_assignments;
 pub mod ticket_categories;
+pub mod ticket_claims;
+pub mod ticket_queue;
 pub mod tickets;
 pub mod users;
 pub mod welcome;

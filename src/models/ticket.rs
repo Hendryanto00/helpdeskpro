@@ -62,6 +62,10 @@ pub struct Ticket {
     pub updated_at: Timestamp,
     #[belongs_to]
     pub category: BelongsTo<TicketCategory>,
+    #[belongs_to]
+    pub requester: BelongsTo<User>,
+    #[belongs_to]
+    pub assignee: BelongsTo<Option<User>>,
 }
 
 #[model]
@@ -75,6 +79,19 @@ pub struct TicketStatusHistory {
     pub created_at: Timestamp,
 }
 
+#[model]
+pub struct TicketAssignmentHistory {
+    pub id: u64,
+    pub ticket_id: u64,
+    pub assignee_id: u64,
+    pub assigned_by_id: u64,
+    pub created_at: Timestamp,
+    #[belongs_to]
+    pub assignee: BelongsTo<User>,
+    #[belongs_to]
+    pub assigned_by: BelongsTo<User>,
+}
+
 pub struct TicketPolicy;
 
 #[policy]
@@ -83,11 +100,31 @@ impl TicketPolicy {
         user.is_active
     }
 
-    pub fn view(user: &User, ticket: &Ticket) -> Access {
+    pub async fn view(user: &User, ticket: &Ticket) -> laravel::Result<Access> {
         if user.is_active && user.id == ticket.requester_id {
+            return Ok(Access::allow());
+        }
+
+        let can_view = user.is_active
+            && (user.is_supervisor().await?
+                || (user.is_it_support().await?
+                    && (ticket.status == TicketStatus::Open || ticket.assignee_id == Some(user.id))));
+        Ok(if can_view {
             Access::allow()
         } else {
             Access::deny_as_not_found()
-        }
+        })
+    }
+
+    pub async fn work_queue(user: &User) -> laravel::Result<bool> {
+        user.can_view_ticket_queue().await
+    }
+
+    pub async fn assign(user: &User) -> laravel::Result<bool> {
+        Ok(user.is_active && user.is_supervisor().await?)
+    }
+
+    pub async fn claim(user: &User) -> laravel::Result<bool> {
+        Ok(user.is_active && user.is_it_support().await?)
     }
 }

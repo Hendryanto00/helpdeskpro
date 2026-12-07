@@ -15,9 +15,15 @@ impl inertia::Middleware for HandleInertiaRequests {
         } else {
             false
         };
+        let can_view_ticket_queue = if let Some(user) = &user {
+            user.can_view_ticket_queue().await?
+        } else {
+            false
+        };
         Ok(props! {
             can_manage_users,
             can_manage_ticket_categories => can_manage_users,
+            can_view_ticket_queue,
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })

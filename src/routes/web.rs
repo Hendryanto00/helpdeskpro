@@ -2,7 +2,10 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{dashboard, sessions, ticket_categories, tickets, users};
+use crate::http::handlers::{
+    assigned_tickets, dashboard, sessions, ticket_assignments, ticket_categories, ticket_claims, ticket_queue, tickets,
+    users,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/", async || Redirect::to("/dashboard"));
@@ -18,6 +21,10 @@ pub fn routes(route: &mut Router) {
         route.get("/tickets", tickets::index);
         route.get("/tickets/create", tickets::create);
         route.post("/tickets", tickets::store);
+        route.get("/tickets/queue", ticket_queue::index);
+        route.get("/tickets/assigned", assigned_tickets::index);
+        route.post("/tickets/{ticket}/assignments", ticket_assignments::store);
+        route.post("/tickets/{ticket}/claim", ticket_claims::store);
         route.get("/tickets/{ticket}", tickets::show);
         route.get("/users", users::index);
         route.get("/users/create", users::create);

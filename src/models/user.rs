@@ -23,12 +23,24 @@ pub struct User {
 }
 
 impl User {
+    pub async fn has_role(&self, slug: &str) -> laravel::Result<bool> {
+        self.roles().query().filter(super::Role::slug.eq(slug)).exists().await
+    }
+
     pub async fn is_administrator(&self) -> laravel::Result<bool> {
-        self.roles()
-            .query()
-            .filter(super::Role::slug.eq("administrator"))
-            .exists()
-            .await
+        self.has_role("administrator").await
+    }
+
+    pub async fn is_it_support(&self) -> laravel::Result<bool> {
+        self.has_role("it_support").await
+    }
+
+    pub async fn is_supervisor(&self) -> laravel::Result<bool> {
+        self.has_role("supervisor").await
+    }
+
+    pub async fn can_view_ticket_queue(&self) -> laravel::Result<bool> {
+        Ok(self.is_active && (self.is_it_support().await? || self.is_supervisor().await?))
     }
 }
 

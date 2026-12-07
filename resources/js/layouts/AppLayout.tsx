@@ -2,9 +2,10 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
-    const { can_manage_users, can_manage_ticket_categories, status } = usePage<{
+    const { can_manage_users, can_manage_ticket_categories, can_view_ticket_queue, status } = usePage<{
         can_manage_users: boolean;
         can_manage_ticket_categories: boolean;
+        can_view_ticket_queue: boolean;
         status?: string;
     }>().props;
     return (
@@ -19,6 +20,8 @@ export default function AppLayout({ title, children }: { title: string; children
                         <Link href="/dashboard">Beranda</Link>
                         <Link href="/tickets">Tiket Saya</Link>
                         <Link href="/tickets/create">Buat Tiket</Link>
+                        {can_view_ticket_queue && <Link href="/tickets/queue">Antrean Tiket</Link>}
+                        {can_view_ticket_queue && <Link href="/tickets/assigned">Tiket Ditugaskan</Link>}
                         {can_manage_users && <Link href="/users">Pengguna</Link>}
                         {can_manage_ticket_categories && <Link href="/ticket-categories">Kategori Tiket</Link>}
                         <Form action="/logout" method="post">
