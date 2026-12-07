@@ -1,0 +1,112 @@
+# Business Flow
+## HelpDeskPro
+
+**Status:** Draft 1.0 | **Tanggal:** 7 Desember 2026
+
+## 1. Alur Utama Helpdesk
+
+```mermaid
+flowchart TD
+    A[Requester login] --> B[Buat tiket]
+    B --> C[Validasi data]
+    C -->|Tidak valid| B
+    C -->|Valid| D[Tiket dibuat: Open]
+    D --> E[IT melihat antrean]
+    E --> F[Petugas ditugaskan]
+    F --> G[Assigned]
+    G --> H[Petugas mulai menangani]
+    H --> I[In Progress]
+    I --> J{Butuh informasi?}
+    J -->|Ya| K[Pending]
+    K --> L[Requester memberi informasi]
+    L --> I
+    J -->|Tidak| M[Petugas mencatat solusi]
+    M --> N[Resolved]
+    N --> O{Konfirmasi requester / kebijakan}
+    O -->|Selesai| P[Closed]
+    O -->|Belum selesai| Q[Reopened]
+    Q --> H
+```
+
+## 2. Detail Alur Pembuatan Tiket
+1. Requester login.
+2. Membuka menu Buat Tiket.
+3. Mengisi judul, deskripsi, kategori, prioritas, dan aset terkait bila ada.
+4. Mengunggah lampiran opsional.
+5. Sistem memvalidasi data dan hak akses aset.
+6. Sistem menyimpan tiket, membuat nomor unik, dan mencatat status awal Open.
+7. Sistem menampilkan detail tiket dan notifikasi keberhasilan.
+
+## 3. Alur Penugasan dan Penanganan
+1. IT Support membuka antrean tiket.
+2. Petugas memeriksa deskripsi, kategori, prioritas, dan lampiran.
+3. Petugas atau Supervisor menetapkan penanggung jawab.
+4. Sistem mencatat penugasan dan mengubah status menjadi Assigned.
+5. Petugas memulai pekerjaan dan mengubah status menjadi In Progress.
+6. Jika memerlukan informasi requester, petugas mengubah status menjadi Pending dan menambahkan balasan publik.
+7. Setelah informasi diterima, tiket dilanjutkan ke In Progress.
+8. Petugas mencatat tindakan dan solusi, kemudian mengubah status menjadi Resolved.
+
+## 4. Alur Penutupan dan Pembukaan Kembali
+- Requester meninjau solusi.
+- Jika masalah selesai, tiket ditutup sesuai kebijakan organisasi.
+- Jika masalah belum selesai, requester dapat meminta pembukaan kembali atau petugas berwenang melakukan Reopen.
+- Sistem mencatat aktor, waktu, status sebelumnya, dan status baru.
+
+## 5. Alur Catatan Tiket
+- Balasan publik dapat dilihat oleh requester dan tim internal yang berwenang.
+- Catatan internal hanya dapat dilihat oleh role internal.
+- Sistem harus membedakan kedua jenis pesan secara jelas pada UI dan query akses.
+
+## 6. Alur Manajemen Aset
+
+```mermaid
+flowchart TD
+    A[Asset Manager login] --> B[Tambah / pilih aset]
+    B --> C[Isi identitas dan kategori]
+    C --> D[Validasi kode aset]
+    D -->|Duplikat| C
+    D -->|Valid| E[Simpan aset]
+    E --> F[Atur lokasi dan penanggung jawab]
+    F --> G[Catat histori penempatan]
+    G --> H[Pemeliharaan / perubahan kondisi]
+    H --> I[Perbarui kondisi dan histori]
+    I --> J[Arsipkan jika tidak digunakan]
+```
+
+## 7. Alur Perubahan Penanggung Jawab Aset
+1. Asset Manager membuka detail aset.
+2. Memilih tindakan Ubah Penanggung Jawab.
+3. Memilih pengguna dan tanggal efektif.
+4. Sistem menutup penugasan aktif sebelumnya (jika ada).
+5. Sistem membuat catatan penugasan baru.
+6. Histori perubahan tersimpan dan tampil di detail aset.
+
+## 8. Alur Dashboard dan Laporan
+1. Pengguna membuka dashboard.
+2. Sistem memeriksa role dan cakupan data.
+3. Sistem menghitung ringkasan tiket dan aset.
+4. Pengguna menerapkan filter periode/kategori/status.
+5. Sistem menampilkan data agregat sesuai izin.
+
+## 9. Status Tiket dan Transisi
+| Status asal | Status tujuan | Aktor yang diizinkan | Catatan |
+|---|---|---|---|
+| Open | Assigned | IT Support / Supervisor | Penanggung jawab ditetapkan |
+| Open | In Progress | IT Support berwenang | Jika penugasan implisit diperbolehkan |
+| Assigned | In Progress | Petugas yang ditugaskan / Supervisor | Penanganan dimulai |
+| In Progress | Pending | Petugas | Menunggu informasi/aksi eksternal |
+| Pending | In Progress | Petugas | Pekerjaan dilanjutkan |
+| In Progress | Resolved | Petugas | Solusi dicatat |
+| Resolved | Closed | Requester / petugas berwenang / sistem sesuai kebijakan | Perlu keputusan final |
+| Resolved / Closed | Reopened | Requester dalam batas waktu atau petugas berwenang | Kebijakan perlu dikonfirmasi |
+
+## 10. Pengecualian
+- Validasi gagal: data tidak disimpan dan pesan kesalahan ditampilkan.
+- Pengguna tidak berizin: operasi ditolak.
+- Aset tidak aktif: tidak dapat dipilih pada tiket baru.
+- Lampiran tidak sesuai: unggahan ditolak dengan alasan yang jelas.
+- Konflik perubahan status: sistem memuat status terkini dan meminta pengguna mengulangi tindakan bila diperlukan.
+
+## 11. Keputusan yang Masih Terbuka
+Batas waktu reopen, aturan auto-close, SLA, jam operasional, dan eskalasi belum ditetapkan. Jangan mengimplementasikan aturan tersebut sebagai kebijakan final sebelum disepakati.

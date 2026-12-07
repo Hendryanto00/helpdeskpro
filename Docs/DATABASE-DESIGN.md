@@ -1,0 +1,126 @@
+# Database Design
+## HelpDeskPro
+
+**Status:** Draft 1.0 | **Tanggal:** 7 Desember 2026  
+**DBMS:** MariaDB (driver Laravel Rust `database-mysql`, URL `mariadb://`)
+
+## 1. Prinsip Desain
+- Gunakan primary key internal (misalnya BIGINT) dan unique business key untuk nomor tiket/kode aset.
+- Gunakan foreign key untuk menjaga integritas relasi.
+- Gunakan `created_at` dan `updated_at` pada tabel transaksional.
+- Gunakan soft delete atau status arsip untuk data master/transaksi yang perlu dipertahankan.
+- Simpan histori sebagai record terpisah, bukan hanya menimpa nilai terakhir.
+- Tipe dan panjang kolom final disesuaikan dengan versi MySQL dan kebutuhan implementasi.
+
+## 2. Entitas dan Kolom Utama
+
+### users
+| Kolom | Tipe konseptual | Aturan |
+|---|---|---|
+| id | BIGINT | PK |
+| name | VARCHAR(150) | NOT NULL |
+| email | VARCHAR(190) | UNIQUE, NOT NULL |
+| password | VARCHAR | Hash |
+| is_active | BOOLEAN | Default true |
+| created_at, updated_at | TIMESTAMP |  |
+
+Role/permission dapat menggunakan tabel `roles`, `permissions`, `role_user`, dan `permission_role`, atau mekanisme otorisasi setara yang dipilih saat implementasi.
+
+### ticket_categories
+`id` PK, `name` VARCHAR(100) UNIQUE, `description` TEXT nullable, `is_active` BOOLEAN, timestamps.
+
+### tickets
+| Kolom | Tipe konseptual | Aturan |
+|---|---|---|
+| id | BIGINT | PK |
+| ticket_number | VARCHAR(30) | UNIQUE, NOT NULL |
+| requester_id | BIGINT | FK users |
+| assignee_id | BIGINT | FK users, nullable |
+| category_id | BIGINT | FK ticket_categories |
+| asset_id | BIGINT | FK assets, nullable |
+| subject | VARCHAR(200) | NOT NULL |
+| description | TEXT | NOT NULL |
+| priority | VARCHAR/ENUM | Low/Medium/High/Urgent |
+| status | VARCHAR/ENUM | Open/Assigned/In Progress/Pending/Resolved/Closed/Reopened |
+| resolved_at | DATETIME | Nullable |
+| closed_at | DATETIME | Nullable |
+| created_at, updated_at | TIMESTAMP |  |
+
+### ticket_comments
+`id` PK, `ticket_id` FK, `user_id` FK, `body` TEXT, `visibility` VARCHAR/ENUM (`public`, `internal`), timestamps.
+
+### ticket_attachments
+`id` PK, `ticket_id` FK, `comment_id` FK nullable, `uploaded_by` FK users, `original_name`, `storage_path`, `mime_type`, `size_bytes`, timestamps.
+
+### ticket_status_histories
+`id` PK, `ticket_id` FK, `changed_by` FK users nullable, `old_status`, `new_status`, `note` TEXT nullable, `created_at`.
+
+### asset_categories
+`id` PK, `name` UNIQUE, `description` nullable, `is_active`, timestamps.
+
+### locations
+`id` PK, `name`, `parent_id` FK locations nullable, `description` nullable, timestamps. Struktur parent memungkinkan lokasi bertingkat.
+
+### assets
+| Kolom | Tipe konseptual | Aturan |
+|---|---|---|
+| id | BIGINT | PK |
+| asset_code | VARCHAR(50) | UNIQUE, NOT NULL |
+| asset_category_id | BIGINT | FK asset_categories |
+| name | VARCHAR(150) | NOT NULL |
+| brand | VARCHAR(100) | Nullable |
+| model | VARCHAR(100) | Nullable |
+| serial_number | VARCHAR(150) | Nullable; indeks sesuai kebutuhan |
+| purchase_date | DATE | Nullable |
+| warranty_until | DATE | Nullable |
+| condition | VARCHAR/ENUM | Good/Fair/Damaged/Retired (proposed) |
+| status | VARCHAR/ENUM | Available/Assigned/Maintenance/Archived |
+| location_id | BIGINT | FK locations nullable |
+| notes | TEXT | Nullable |
+| created_at, updated_at | TIMESTAMP |  |
+
+### asset_assignments
+`id` PK, `asset_id` FK, `user_id` FK, `assigned_by` FK users, `assigned_at` DATETIME, `returned_at` DATETIME nullable, `notes` TEXT nullable. Batasi satu assignment aktif per aset melalui validasi transaksi/aplikasi atau strategi constraint yang sesuai versi MySQL.
+
+### asset_histories
+`id` PK, `asset_id` FK, `changed_by` FK users nullable, `event_type`, `old_value` JSON nullable, `new_value` JSON nullable, `notes` TEXT nullable, `created_at`.
+
+### notifications
+`id` PK, `user_id` FK, `type`, `title`, `body`, `read_at` DATETIME nullable, `data` JSON nullable, timestamps.
+
+### activity_logs
+`id` PK, `user_id` FK nullable, `action`, `subject_type`, `subject_id`, `properties` JSON nullable, `ip_address` nullable, `user_agent` nullable, `created_at`.
+
+## 3. Relasi
+- User memiliki banyak tiket sebagai requester.
+- User dapat memiliki banyak tiket sebagai assignee.
+- Kategori memiliki banyak tiket.
+- Aset dapat direlasikan ke banyak tiket.
+- Tiket memiliki banyak komentar, lampiran, dan histori status.
+- Kategori aset memiliki banyak aset.
+- Lokasi dapat memiliki banyak aset dan sublokasi.
+- Aset memiliki banyak histori penugasan dan histori perubahan.
+- User memiliki banyak notifikasi dan aktivitas.
+
+## 4. Indeks yang Disarankan
+- `tickets.ticket_number` UNIQUE.
+- `tickets(requester_id, created_at)`.
+- `tickets(status, priority, created_at)`.
+- `tickets(assignee_id, status)`.
+- `tickets(category_id, status)`.
+- `assets.asset_code` UNIQUE.
+- `assets(serial_number)` bila pencarian serial number sering digunakan.
+- `assets(asset_category_id, status)`.
+- `asset_assignments(asset_id, returned_at)`.
+- `notifications(user_id, read_at, created_at)`.
+
+## 5. Aturan Integritas
+- Jangan menghapus user yang masih direferensikan transaksi; nonaktifkan akun.
+- Jangan menghapus kategori yang sudah digunakan; nonaktifkan.
+- Jangan menghapus aset yang memiliki histori; arsipkan.
+- Setiap perubahan status tiket harus membuat histori dalam transaksi database yang sama.
+- Perubahan assignment aset harus menutup assignment aktif lama dan membuat record baru secara atomik.
+- Nomor tiket dan kode aset harus dijamin unik oleh database, bukan hanya pemeriksaan UI.
+
+## 6. Catatan Implementasi
+Skema ini merupakan rancangan konseptual/logis, bukan migration siap produksi. Pastikan tipe FK identik, aturan ON DELETE ditentukan eksplisit, panjang indeks sesuai batas MySQL, dan strategi soft delete konsisten. Laravel Rust beta: validasi dukungan ORM/migration dan fitur database yang digunakan sebelum menetapkan implementasi final.

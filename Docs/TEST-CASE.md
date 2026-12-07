@@ -1,0 +1,99 @@
+# Test Case
+## HelpDeskPro
+
+**Status:** Draft 1.0 | **Tanggal:** 7 Desember 2026
+
+## 1. Tujuan
+Memastikan fitur MVP berjalan sesuai PRD, SRS, business flow, serta aturan akses dan integritas data.
+
+## 2. Kriteria Eksekusi
+Status hasil: Not Run, Pass, Fail, Blocked. Pengujian dilakukan pada lingkungan non-produksi menggunakan data uji. Catat build, browser, tanggal, tester, dan bukti untuk setiap eksekusi.
+
+## 3. Test Case — Autentikasi dan Hak Akses
+
+| ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
+|---|---|---|---|
+| TC-AUTH-01 | Login valid | Masukkan kredensial aktif yang benar | Pengguna masuk ke dashboard sesuai role |
+| TC-AUTH-02 | Password salah | Masukkan email benar dan password salah | Login ditolak dengan pesan aman |
+| TC-AUTH-03 | Akun nonaktif | Login memakai akun nonaktif | Login ditolak |
+| TC-AUTH-04 | Logout | Klik logout | Sesi berakhir dan halaman terlindungi tidak dapat diakses |
+| TC-AUTH-05 | Akses lintas role | Requester membuka URL admin | Akses ditolak |
+| TC-AUTH-06 | Akses tiket pengguna lain | Requester mengakses tiket milik user lain | Data tidak ditampilkan dan akses ditolak |
+
+## 4. Test Case — Tiket
+
+| ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
+|---|---|---|---|
+| TC-TKT-01 | Buat tiket valid | Isi seluruh field wajib lalu simpan | Tiket tercipta dengan nomor unik dan status Open |
+| TC-TKT-02 | Field wajib kosong | Kirim form tanpa judul/deskripsi | Validasi gagal; data tidak tersimpan |
+| TC-TKT-03 | Nomor tiket unik | Buat beberapa tiket | Tidak ada nomor tiket duplikat |
+| TC-TKT-04 | Filter tiket | Filter berdasarkan status/prioritas | Hanya tiket yang sesuai ditampilkan |
+| TC-TKT-05 | Assign petugas | Supervisor menetapkan petugas | Assignee tersimpan dan histori tercatat |
+| TC-TKT-06 | Mulai penanganan | Petugas mengubah Assigned ke In Progress | Status berubah dan histori tercatat |
+| TC-TKT-07 | Pending | Petugas mengubah In Progress ke Pending | Status berubah; alasan/komunikasi tercatat |
+| TC-TKT-08 | Lanjut dari Pending | Petugas melanjutkan tiket | Status menjadi In Progress |
+| TC-TKT-09 | Resolve | Petugas mengisi solusi lalu Resolve | Status Resolved dan resolved_at terisi |
+| TC-TKT-10 | Close | Aktor berwenang menutup tiket | Status Closed dan closed_at terisi |
+| TC-TKT-11 | Transisi ilegal | Coba mengubah Open langsung ke Closed tanpa izin | Ditolak |
+| TC-TKT-12 | Reopen | Aktor berwenang membuka kembali tiket | Status Reopened dan histori tercatat |
+| TC-TKT-13 | Balasan publik | Tambahkan komentar publik | Requester dan internal berizin dapat melihat |
+| TC-TKT-14 | Catatan internal | Petugas menambahkan catatan internal | Requester tidak dapat melihat catatan |
+| TC-TKT-15 | Lampiran valid | Unggah file sesuai batas | File tersimpan dan dapat diakses sesuai izin |
+| TC-TKT-16 | Lampiran tidak valid | Unggah tipe/ukuran terlarang | Ditolak dan pesan validasi tampil |
+
+## 5. Test Case — Aset
+
+| ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
+|---|---|---|---|
+| TC-AST-01 | Buat aset valid | Isi kode dan data wajib | Aset tersimpan |
+| TC-AST-02 | Kode duplikat | Buat aset dengan kode yang sudah ada | Ditolak oleh validasi/database |
+| TC-AST-03 | Cari aset | Cari berdasarkan kode/nama/serial | Hasil sesuai kata kunci |
+| TC-AST-04 | Ubah data aset | Ubah lokasi/kondisi | Data terbaru tersimpan dan histori dibuat |
+| TC-AST-05 | Assign aset | Tetapkan aset ke pengguna | Assignment aktif tercatat |
+| TC-AST-06 | Reassign aset | Ganti penanggung jawab | Assignment lama ditutup dan assignment baru dibuat |
+| TC-AST-07 | Arsip aset | Arsipkan aset | Aset tidak tersedia untuk transaksi baru |
+| TC-AST-08 | Aset pada tiket | Pilih aset aktif saat membuat tiket | Relasi tiket-aset tersimpan |
+| TC-AST-09 | Aset arsip pada tiket | Coba pilih aset arsip | Pilihan ditolak |
+
+## 6. Test Case — Dashboard, Notifikasi, dan Audit
+
+| ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
+|---|---|---|---|
+| TC-RPT-01 | Dashboard requester | Login sebagai requester | Hanya ringkasan tiket yang boleh dilihat |
+| TC-RPT-02 | Dashboard internal | Login sebagai petugas/supervisor | Ringkasan sesuai izin tampil |
+| TC-RPT-03 | Filter periode | Terapkan rentang tanggal | Agregat mengikuti periode |
+| TC-NOT-01 | Notifikasi tiket | Buat/assign/perbarui tiket | Notifikasi relevan dibuat |
+| TC-NOT-02 | Notifikasi privat | Periksa notifikasi requester | Catatan internal tidak bocor |
+| TC-AUD-01 | Audit perubahan status | Ubah status tiket | Log aktor, waktu, dan perubahan tersimpan |
+
+## 7. Pengujian Nonfungsional
+- **SEC-01:** Uji akses langsung ke resource tanpa izin.
+- **SEC-02:** Uji input HTML/script untuk memastikan output di-escape.
+- **SEC-03:** Uji CSRF pada form berbasis sesi.
+- **SEC-04:** Uji validasi file berbahaya dan file melebihi batas.
+- **PERF-01:** Uji daftar tiket/aset dengan dataset representatif dan pagination.
+- **RESP-01:** Uji layout pada desktop, tablet, dan ponsel.
+- **A11Y-01:** Uji navigasi keyboard, fokus, label, dan kontras.
+- **REC-01:** Uji backup dan pemulihan database/file.
+
+## 8. Traceability Ringkas
+| Area | Referensi SRS |
+|---|---|
+| Autentikasi | FR-AUTH-01 s.d. FR-AUTH-05 |
+| Tiket | FR-TKT-01 s.d. FR-TKT-12 |
+| Aset | FR-AST-01 s.d. FR-AST-06 |
+| Dashboard | FR-RPT-01 s.d. FR-RPT-04 |
+| Audit | FR-AUD-01 |
+| Notifikasi | FR-NOT-01 s.d. FR-NOT-02 |
+
+## 9. Template Hasil Pengujian
+| Test Case ID | Build/Versi | Tester | Tanggal | Hasil | Bukti / Catatan |
+|---|---|---|---|---|---|
+| TC-XXX |  |  |  | Not Run |  |
+
+## 10. Exit Criteria
+- Semua test case kritis lulus.
+- Tidak ada defect Critical/High yang terbuka.
+- Hak akses lintas role telah diuji.
+- Alur tiket dan histori aset konsisten.
+- Hasil pengujian dan bukti terdokumentasi.
