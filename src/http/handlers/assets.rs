@@ -9,7 +9,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::actions::assets as asset_changes;
 use crate::http::handlers::locations;
-use crate::models::{Asset, AssetCategory, AssetCondition, AssetHistory, AssetPolicy, AssetStatus, User};
+use crate::models::{
+    Asset, AssetAssignment, AssetCategory, AssetCondition, AssetHistory, AssetPolicy, AssetStatus, User,
+};
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -28,6 +30,7 @@ pub struct Filters {
     location_id: Option<u64>,
     condition: Option<AssetCondition>,
     status: Option<AssetStatus>,
+    assigned_to: Option<u64>,
     sort: Option<Sort>,
 }
 
@@ -102,9 +105,32 @@ struct HistoryData {
     created_at: Timestamp,
 }
 
+#[derive(Serialize)]
+struct UserOption {
+    id: u64,
+    name: String,
+    email: String,
+    is_active: bool,
+}
+
+#[derive(Serialize)]
+struct AssignmentData {
+    id: u64,
+    user_id: u64,
+    user_name: String,
+    assigned_by_name: String,
+    assigned_at: Timestamp,
+    returned_at: Option<Timestamp>,
+    notes: Option<String>,
+}
+
 pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -> laravel::Result<Page> {
     actor.authorize(AssetPolicy::view_any, ()).await?;
-    let mut query = Asset::query().with((Asset::asset_category, Asset::location));
+    let mut query = Asset::query().with((
+        Asset::asset_category,
+        Asset::location,
+        Asset::active_assignments.with(AssetAssignment::user),
+    ));
     if let Some(search) = &filters.search {
         query = query.filter(
             Asset::asset_code.contains(search) | Asset::name.contains(search) | Asset::serial_number.contains(search),
@@ -118,6 +144,9 @@ pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -
     }
     if let Some(condition) = filters.condition {
         query = query.filter(Asset::condition.eq(condition));
+    }
+    if let Some(user_id) = filters.assigned_to {
+        query = query.has_where(Asset::active_assignments, AssetAssignment::user_id.eq(user_id));
     }
     query = if let Some(status) = filters.status {
         query.filter(Asset::status.eq(status))
@@ -134,13 +163,15 @@ pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -
     let assets = query.paginate(15).await?.with_query_string();
     let categories = category_options(None, false).await?;
     let locations = locations::parent_options(None).await?;
+    let users = user_options(false).await?;
     let can_manage = actor.can(AssetPolicy::manage, ()).await?;
     Ok(inertia::render(
         "assets/Index",
         props! {
-            assets, categories, locations, can_manage, conditions => AssetCondition::ALL, statuses => AssetStatus::ALL,
+            assets, categories, locations, users, can_manage, conditions => AssetCondition::ALL, statuses => AssetStatus::ALL,
             filters => props! { search => filters.search.unwrap_or_default(), asset_category_id => filters.asset_category_id,
-                location_id => filters.location_id, condition => filters.condition, status => filters.status, sort }
+                location_id => filters.location_id, condition => filters.condition, status => filters.status,
+                assigned_to => filters.assigned_to, sort }
         },
     ))
 }
@@ -221,6 +252,22 @@ pub async fn show(actor: Authenticated<User>, asset: Asset) -> laravel::Result<P
         .first()
         .await?
         .or_abort(404)?;
+    let current_assignment = AssetAssignment::query()
+        .filter(AssetAssignment::asset_id.eq(asset.id))
+        .filter(AssetAssignment::returned_at.is_null())
+        .with((AssetAssignment::user, AssetAssignment::assigner))
+        .first()
+        .await?
+        .map(assignment_data);
+    let assignment_histories = AssetAssignment::query()
+        .filter(AssetAssignment::asset_id.eq(asset.id))
+        .with((AssetAssignment::user, AssetAssignment::assigner))
+        .order_by(AssetAssignment::assigned_at.desc())
+        .order_by(AssetAssignment::id.desc())
+        .paginate(20)
+        .await?
+        .map(assignment_data)
+        .with_query_string();
     let histories = AssetHistory::query()
         .filter(AssetHistory::asset_id.eq(asset.id))
         .with(AssetHistory::actor)
@@ -240,9 +287,13 @@ pub async fn show(actor: Authenticated<User>, asset: Asset) -> laravel::Result<P
     let can_manage = actor.can(AssetPolicy::manage, ()).await?;
     let categories = category_options(None, false).await?;
     let locations = locations::parent_options(None).await?;
+    let users = user_options(true).await?;
     Ok(inertia::render(
         "assets/Show",
-        props! { asset, histories, can_manage, categories, locations },
+        props! {
+            asset, histories, assignment_histories, current_assignment, can_manage, categories, locations, users,
+            effective_date => laravel::time::today().to_string()
+        },
     ))
 }
 
@@ -290,4 +341,37 @@ async fn category_options(current: Option<u64>, active_only: bool) -> laravel::R
             is_active: category.is_active,
         })
         .collect())
+}
+
+async fn user_options(active_only: bool) -> laravel::Result<Vec<UserOption>> {
+    let query = if active_only {
+        User::query().filter(User::is_active.eq(true))
+    } else {
+        User::query()
+    };
+    Ok(query
+        .order_by(User::name)
+        .order_by(User::id)
+        .get()
+        .await?
+        .into_iter()
+        .map(|user| UserOption {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            is_active: user.is_active,
+        })
+        .collect())
+}
+
+fn assignment_data(assignment: AssetAssignment) -> AssignmentData {
+    AssignmentData {
+        id: assignment.id,
+        user_id: assignment.user.id,
+        user_name: assignment.user.name.clone(),
+        assigned_by_name: assignment.assigner.name.clone(),
+        assigned_at: assignment.assigned_at,
+        returned_at: assignment.returned_at,
+        notes: assignment.notes,
+    }
 }

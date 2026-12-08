@@ -185,6 +185,22 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 10 tes tahap 10 dan seluruh 56 te
 
 Implementasi pengujian pengelolaan aset tersedia di `tests/assets.rs`; cakupan meliputi pembuatan/perubahan dan histori, pencarian/filter/pagination, arsip dengan alasan, serta otorisasi dan larangan mengarsipkan aset yang masih ditugaskan.
 
+### Penanggung Jawab dan Aset pada Tiket (Tahap 12)
+
+Sumber tes: `tests/asset_assignments.rs` dan `tests/tickets.rs`.
+Hasil verifikasi 8 Desember 2026: **Pass** — 2 tes assignment, 8 tes tiket, dan seluruh 64 tes aplikasi lulus secara serial. `cargo fmt --check`, Clippy tanpa warning, pemeriksaan format/lint frontend, typecheck, dan build produksi lulus.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-AST-ASSIGN-01 | Asset Manager menetapkan atau mengganti penanggung jawab | Penugasan aktif baru tersimpan pada tanggal efektif yang dipilih; penugasan lama ditutup, status aset dan histori/audit diperbarui atomik |
+| TC-AST-ASSIGN-02 | Tanggal efektif kosong atau lebih dari hari ini | Validasi gagal tanpa assignment, histori, atau audit parsial |
+| TC-AST-ASSIGN-03 | Pengguna penerima nonaktif atau penanggung jawab yang sama dipilih | Ditolak tanpa perubahan assignment |
+| TC-AST-ASSIGN-04 | Pengembalian aset | Assignment ditutup dengan waktu aktual, status kembali tersedia, dan histori/audit tercatat |
+| TC-AST-ASSIGN-05 | Guest, Requester, atau role tanpa izin mengubah assignment | Login diwajibkan atau akses ditolak; data tidak berubah |
+| TC-TKT-ASSET-01 | Requester membuat tiket dengan aset miliknya yang nonarsip | `asset_id` tersimpan dan detail tiket menampilkan identitas aset |
+| TC-TKT-ASSET-02 | Requester memilih aset pengguna lain, aset tanpa penanggung jawab, atau aset arsip | Validasi gagal; tiket tidak tersimpan |
+| TC-TKT-ASSET-03 | Staf internal membuat tiket dengan aset nonarsip | Aset dapat dipilih dan ditautkan; aset arsip tetap ditolak |
+
 ## 6. Test Case — Dashboard, Notifikasi, dan Audit
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |

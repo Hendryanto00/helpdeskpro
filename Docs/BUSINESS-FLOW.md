@@ -100,6 +100,8 @@ Sebelum mengelola inventaris, Administrator atau Asset Manager aktif menyiapkan 
 5. Sistem membuat catatan penugasan baru.
 6. Histori perubahan tersimpan dan tampil di detail aset.
 
+Implementasi menyimpan tanggal efektif sebagai awal hari UTC, membatasi tanggal efektif hingga hari ini, dan mencatat waktu pengembalian berdasarkan waktu aktual.
+
 ## 8. Alur Dashboard dan Laporan
 1. Pengguna membuka dashboard.
 2. Sistem memeriksa role dan cakupan data.

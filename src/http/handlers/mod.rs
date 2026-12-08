@@ -1,5 +1,7 @@
 pub mod asset_archives;
+pub mod asset_assignments;
 pub mod asset_categories;
+pub mod asset_returns;
 pub mod assets;
 pub mod assigned_tickets;
 pub mod dashboard;

@@ -56,6 +56,8 @@ Implementasi tahap 3: `is_active` default true; nama wajib dan maksimal 100 kara
 
 Implementasi tahap 4 menggunakan `ticket_number=HD-<ULID>` sepanjang 29 karakter dengan unique constraint; nomor ini bukan urutan tahunan. Prioritas dan status disimpan sebagai teks snake_case melalui enum Rust. `requester_id`, nomor, dan status awal `open` ditetapkan server. Relasi user dan kategori menggunakan foreign key dengan pembatasan penghapusan. `asset_id` belum ditambahkan karena tabel aset mengikuti tahap terpisah; kolom di atas merupakan rancangan MVP lengkap. `assignee_id`, `resolved_at`, dan `closed_at` sudah nullable untuk alur penanganan berikutnya.
 
+Tahap 12 menambahkan `tickets.asset_id` sebagai foreign key nullable ke aset. Saat membuat tiket, Requester hanya dapat mengaitkan aset nonarsip yang aktif ditugaskan kepadanya; staf internal yang berwenang dapat memilih aset nonarsip mana pun. Aset arsip tetap terlihat pada tiket lama, tetapi tidak dapat dipilih untuk tiket baru.
+
 Pembuatan tiket, histori awal, dan audit bersifat atomik. Kategori dipilih dari kategori aktif dan diperiksa kembali di dalam transaksi menggunakan shared lock. Data pengguna lain tidak masuk query daftar Tiket Saya, dan policy detail menolak akses lintas pemilik dengan 404.
 
 ### ticket_comments
@@ -112,6 +114,8 @@ Pembuatan/perubahan kedua master menyimpan audit aktor, waktu, nilai sebelum/ses
 
 ### asset_assignments
 `id` PK, `asset_id` FK, `user_id` FK, `assigned_by` FK users, `assigned_at` DATETIME, `returned_at` DATETIME nullable, `notes` TEXT nullable. Batasi satu assignment aktif per aset melalui validasi transaksi/aplikasi atau strategi constraint yang sesuai versi MySQL.
+
+Implementasi tahap 12 mengunci baris aset dalam transaksi ketika menetapkan, mengganti, atau mengembalikan penugasan. Maksimal satu assignment aktif dijaga melalui kombinasi lock dan pemeriksaan status. `assigned_at` menyimpan tanggal efektif sebagai pukul 00:00 UTC; tanggal wajib diisi dan tidak boleh lebih dari hari ini. `returned_at` mencatat waktu pengembalian aktual. Setiap perubahan assignment memperbarui `assets.status`, `asset_histories`, dan `activity_logs` secara atomik.
 
 ### asset_histories
 `id` PK, `asset_id` FK, `changed_by` FK users nullable, `event_type`, `old_value` JSON nullable, `new_value` JSON nullable, `notes` TEXT nullable, `created_at`.

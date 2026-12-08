@@ -14,6 +14,7 @@ interface Props {
         resolved_at: string | null;
         closed_at: string | null;
     };
+    asset: { id: number; asset_code: string; name: string } | null;
     category: TicketCategoryOption;
     requester_name: string;
     assignee_name: string | null;
@@ -40,6 +41,7 @@ interface Props {
 
 export default function Show({
     ticket,
+    asset,
     category,
     requester_name,
     assignee_name,
@@ -90,6 +92,12 @@ export default function Show({
                             <dd className="mt-1 font-medium">
                                 {category.name}
                                 {category.is_active ? '' : ' (nonaktif)'}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-slate-500">Aset terkait</dt>
+                            <dd className="mt-1 font-medium">
+                                {asset ? `${asset.asset_code} — ${asset.name}` : 'Tidak ada'}
                             </dd>
                         </div>
                         <div>

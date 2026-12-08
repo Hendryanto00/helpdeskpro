@@ -34,6 +34,13 @@ export interface AssetCategoryOption {
     is_active: boolean;
 }
 
+export interface AssetUserOption {
+    id: number;
+    name: string;
+    email: string;
+    is_active: boolean;
+}
+
 export interface Asset {
     id: number;
     asset_code: string;
@@ -52,4 +59,5 @@ export interface Asset {
     updated_at: string;
     asset_category?: AssetCategoryOption;
     location?: { id: number; name: string; is_active: boolean } | null;
+    active_assignments?: { id: number; user_id: number; user?: { id: number; name: string } }[];
 }

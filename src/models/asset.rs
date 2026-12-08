@@ -1,5 +1,5 @@
 use laravel::auth::policy;
-use laravel::model::{BelongsTo, model};
+use laravel::model::{BelongsTo, HasMany, model};
 use laravel::prelude::Enum;
 use laravel::time::{Timestamp, civil::Date};
 use serde::{Deserialize, Serialize};
@@ -56,6 +56,8 @@ pub struct Asset {
     pub asset_category: BelongsTo<AssetCategory>,
     #[belongs_to]
     pub location: BelongsTo<Option<Location>>,
+    #[has_many(filter = AssetAssignment::returned_at.is_null())]
+    pub active_assignments: HasMany<AssetAssignment>,
 }
 
 #[model]
@@ -70,6 +72,23 @@ pub struct AssetHistory {
     pub created_at: Timestamp,
     #[belongs_to(foreign_key = "changed_by")]
     pub actor: BelongsTo<Option<User>>,
+}
+
+#[model]
+pub struct AssetAssignment {
+    pub id: u64,
+    pub asset_id: u64,
+    pub user_id: u64,
+    pub assigned_by: u64,
+    pub assigned_at: Timestamp,
+    pub returned_at: Option<Timestamp>,
+    pub notes: Option<String>,
+    #[belongs_to]
+    pub asset: BelongsTo<Asset>,
+    #[belongs_to(foreign_key = "user_id")]
+    pub user: BelongsTo<User>,
+    #[belongs_to(foreign_key = "assigned_by")]
+    pub assigner: BelongsTo<User>,
 }
 
 pub struct AssetPolicy;

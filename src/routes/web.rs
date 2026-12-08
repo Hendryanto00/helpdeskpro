@@ -3,9 +3,9 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    asset_archives, asset_categories, assets, assigned_tickets, dashboard, locations, sessions, ticket_assignments,
-    ticket_attachments, ticket_categories, ticket_claims, ticket_comments, ticket_queue, ticket_statuses, tickets,
-    users,
+    asset_archives, asset_assignments, asset_categories, asset_returns, assets, assigned_tickets, dashboard, locations,
+    sessions, ticket_assignments, ticket_attachments, ticket_categories, ticket_claims, ticket_comments, ticket_queue,
+    ticket_statuses, tickets, users,
 };
 
 pub fn routes(route: &mut Router) {
@@ -56,6 +56,8 @@ pub fn routes(route: &mut Router) {
         route.get("/assets/{asset}/edit", assets::edit);
         route.put("/assets/{asset}", assets::update);
         route.get("/assets/{asset}", assets::show);
+        route.post("/assets/{asset}/assignments", asset_assignments::store);
+        route.post("/assets/{asset}/returns", asset_returns::store);
         route.post("/assets/{asset}/archive", asset_archives::store);
     });
 

@@ -7,6 +7,7 @@ import type {
     AssetCategoryOption,
     AssetCondition,
     AssetStatus,
+    AssetUserOption,
     LocationOption,
     Paginated,
 } from '../../types/assets';
@@ -15,6 +16,7 @@ interface Props {
     assets: Paginated<Asset>;
     categories: AssetCategoryOption[];
     locations: LocationOption[];
+    users: AssetUserOption[];
     conditions: AssetCondition[];
     statuses: AssetStatus[];
     can_manage: boolean;
@@ -24,11 +26,21 @@ interface Props {
         location_id: number | null;
         condition: AssetCondition | null;
         status: AssetStatus | null;
+        assigned_to: number | null;
         sort: 'newest' | 'oldest' | 'name' | 'code';
     };
 }
 
-export default function Index({ assets, categories, locations, conditions, statuses, filters, can_manage }: Props) {
+export default function Index({
+    assets,
+    categories,
+    locations,
+    users,
+    conditions,
+    statuses,
+    filters,
+    can_manage,
+}: Props) {
     const inputClass = 'mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2';
     const filtered =
         !!filters.search ||
@@ -36,6 +48,7 @@ export default function Index({ assets, categories, locations, conditions, statu
         filters.location_id !== null ||
         filters.condition !== null ||
         filters.status !== null ||
+        filters.assigned_to !== null ||
         filters.sort !== 'newest';
     return (
         <AppLayout title="Data Aset">
@@ -156,6 +169,26 @@ export default function Index({ assets, categories, locations, conditions, statu
                             </select>
                         </div>
                         <div>
+                            <label htmlFor="assigned_to" className="text-sm font-medium">
+                                Penanggung jawab
+                            </label>
+                            <select
+                                key={String(filters.assigned_to)}
+                                id="assigned_to"
+                                name="assigned_to"
+                                defaultValue={filters.assigned_to ?? ''}
+                                className={inputClass}
+                            >
+                                <option value="">Semua pengguna</option>
+                                {users.map((user) => (
+                                    <option key={user.id} value={user.id}>
+                                        {user.name}
+                                        {user.is_active ? '' : ' (nonaktif)'}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
                             <label htmlFor="sort" className="text-sm font-medium">
                                 Urutan
                             </label>
@@ -192,11 +225,13 @@ export default function Index({ assets, categories, locations, conditions, statu
                 <table className="w-full text-left text-sm">
                     <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                         <tr>
-                            {['Aset', 'Kategori', 'Lokasi', 'Kondisi', 'Status', 'Tindakan'].map((label) => (
-                                <th key={label} className="px-5 py-4 font-medium">
-                                    {label}
-                                </th>
-                            ))}
+                            {['Aset', 'Kategori', 'Lokasi', 'Penanggung jawab', 'Kondisi', 'Status', 'Tindakan'].map(
+                                (label) => (
+                                    <th key={label} className="px-5 py-4 font-medium">
+                                        {label}
+                                    </th>
+                                ),
+                            )}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -219,6 +254,9 @@ export default function Index({ assets, categories, locations, conditions, statu
                                     {locations.find((location) => location.id === asset.location_id)?.label ??
                                         'Belum ditentukan'}
                                 </td>
+                                <td className="px-5 py-4">
+                                    {asset.active_assignments?.[0]?.user?.name ?? 'Belum ditugaskan'}
+                                </td>
                                 <td className="px-5 py-4">{conditionLabels[asset.condition]}</td>
                                 <td className="px-5 py-4">
                                     <AssetStatusBadge status={asset.status} />
@@ -236,7 +274,7 @@ export default function Index({ assets, categories, locations, conditions, statu
                         ))}
                         {assets.data.length === 0 && (
                             <tr>
-                                <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
+                                <td colSpan={7} className="px-5 py-12 text-center text-slate-500">
                                     {filtered
                                         ? 'Tidak ada aset yang cocok. Ubah filter atau reset pencarian.'
                                         : 'Belum ada aset nonarsip. Tambahkan aset baru atau pilih status Arsip untuk melihat aset lama.'}

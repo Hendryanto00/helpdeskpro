@@ -1,15 +1,19 @@
 import { Form, Link, usePage } from '@inertiajs/react';
+import { assetStatusLabels } from '../../components/AssetMeta';
 import { AttachmentInput } from '../../components/TicketAttachments';
 import { priorityLabels } from '../../components/TicketMeta';
 import type { TicketCategoryOption, TicketPriority } from '../../components/TicketMeta';
+import type { AssetStatus } from '../../types/assets';
 import AppLayout from '../../layouts/AppLayout';
 
 interface Props {
     categories: TicketCategoryOption[];
     priorities: TicketPriority[];
+    assets: { id: number; asset_code: string; name: string; status: AssetStatus }[];
+    can_select_any_assets: boolean;
 }
 
-export default function Create({ categories, priorities }: Props) {
+export default function Create({ categories, priorities, assets, can_select_any_assets }: Props) {
     const { can_manage_ticket_categories } = usePage<{ can_manage_ticket_categories: boolean }>().props;
     const inputClass =
         'mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200';
@@ -122,6 +126,41 @@ export default function Create({ categories, priorities }: Props) {
                                 {errors.priority && (
                                     <p role="alert" className="mt-2 text-sm text-red-700">
                                         {errors.priority}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label htmlFor="asset_id" className="text-sm font-medium">
+                                    Aset terkait (opsional)
+                                </label>
+                                <select
+                                    id="asset_id"
+                                    name="asset_id"
+                                    defaultValue=""
+                                    className={inputClass}
+                                    aria-invalid={!!errors.asset_id}
+                                    aria-describedby={errors.asset_id ? 'asset-error' : 'asset-help'}
+                                >
+                                    <option value="">Tidak terkait aset</option>
+                                    {assets.map((asset) => (
+                                        <option key={asset.id} value={asset.id}>
+                                            {asset.asset_code} — {asset.name} ({assetStatusLabels[asset.status]})
+                                        </option>
+                                    ))}
+                                </select>
+                                <p id="asset-help" className="mt-2 text-sm text-slate-500">
+                                    {can_select_any_assets
+                                        ? 'Staf internal dapat memilih aset nonarsip.'
+                                        : 'Anda hanya dapat memilih aset nonarsip yang sedang ditugaskan kepada Anda.'}
+                                </p>
+                                {assets.length === 0 && (
+                                    <p className="mt-2 text-sm text-slate-500">
+                                        Tidak ada aset nonarsip yang dapat dipilih.
+                                    </p>
+                                )}
+                                {errors.asset_id && (
+                                    <p id="asset-error" role="alert" className="mt-2 text-sm text-red-700">
+                                        {errors.asset_id}
                                     </p>
                                 )}
                             </div>

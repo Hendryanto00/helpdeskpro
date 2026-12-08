@@ -1,4 +1,7 @@
-use app::models::{Role, Ticket, TicketCategory, TicketPriority, TicketStatus, User};
+use app::models::{
+    Asset, AssetAssignment, AssetCategory, AssetStatus, Role, Ticket, TicketCategory, TicketPriority, TicketStatus,
+    User,
+};
 use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 
@@ -12,6 +15,13 @@ async fn ticket_for(user: &User, category: &TicketCategory, subject: &str) -> la
         priority: TicketPriority::High,
     })
     .await
+}
+
+async fn user_with_role(slug: &str) -> laravel::Result<User> {
+    let user = User::factory().create().await?;
+    let role = Role::query().filter(Role::slug.eq(slug)).first().await?.unwrap();
+    user.roles().attach(&role).await?;
+    Ok(user)
 }
 
 #[laravel::test]
@@ -225,5 +235,163 @@ async fn deactivated_category_does_not_hide_existing_tickets(app: Application) -
         .await
         .assert_redirect_to("/login");
     app.assert_database_count("tickets", 1).await;
+    Ok(())
+}
+
+#[laravel::test]
+async fn requesters_can_only_link_their_own_non_archived_assets(app: Application) -> laravel::Result<()> {
+    let requester = User::factory().create().await?;
+    let other_user = User::factory().create().await?;
+    let category = TicketCategory::factory().create().await?;
+    let asset_category = AssetCategory::factory().create().await?;
+    let own_asset = create!(Asset {
+        asset_code: "TICKET-OWN",
+        name: "Laptop requester",
+        asset_category_id: asset_category.id,
+        status: AssetStatus::Assigned
+    })
+    .await?;
+    create!(AssetAssignment {
+        asset_id: own_asset.id,
+        user_id: requester.id,
+        assigned_by: requester.id,
+        assigned_at: laravel::now()
+    })
+    .await?;
+    let other_asset = create!(Asset {
+        asset_code: "TICKET-OTHER",
+        name: "Laptop other user",
+        asset_category_id: asset_category.id,
+        status: AssetStatus::Assigned
+    })
+    .await?;
+    create!(AssetAssignment {
+        asset_id: other_asset.id,
+        user_id: other_user.id,
+        assigned_by: other_user.id,
+        assigned_at: laravel::now()
+    })
+    .await?;
+    let shared_asset = create!(Asset {
+        asset_code: "TICKET-SHARED",
+        name: "Printer ruang bersama",
+        asset_category_id: asset_category.id
+    })
+    .await?;
+    let archived_asset = create!(Asset {
+        asset_code: "TICKET-ARCHIVED",
+        name: "Laptop arsip",
+        asset_category_id: asset_category.id,
+        status: AssetStatus::Archived
+    })
+    .await?;
+
+    app.get("/tickets/create")
+        .acting_as(&requester)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("can_select_any_assets", false)
+        .has_count("assets", 1)
+        .equals("assets.0.id", own_asset.id);
+    app.post("/tickets")
+        .acting_as(&requester)
+        .json(json!({
+            "subject": "Laptop bermasalah",
+            "description": "Perangkat tidak menyala.",
+            "category_id": category.id,
+            "asset_id": own_asset.id,
+            "priority": "high"
+        }))
+        .await
+        .assert_redirect();
+    let ticket = Ticket::query()
+        .filter(Ticket::requester_id.eq(requester.id))
+        .first()
+        .await?
+        .unwrap();
+    assert_eq!(ticket.asset_id, Some(own_asset.id));
+    app.get(format!("/tickets/{}", ticket.id))
+        .acting_as(&requester)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("asset.asset_code", "TICKET-OWN");
+
+    for asset_id in [other_asset.id, shared_asset.id, archived_asset.id] {
+        app.post("/tickets")
+            .acting_as(&requester)
+            .json(json!({
+                "subject": "Tiket tidak sah",
+                "description": "Aset bukan milik requester.",
+                "category_id": category.id,
+                "asset_id": asset_id,
+                "priority": "medium"
+            }))
+            .await
+            .assert_invalid(&["asset_id"]);
+    }
+    app.assert_database_count("tickets", 1).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn internal_ticket_creators_can_link_any_non_archived_asset(app: Application) -> laravel::Result<()> {
+    let support = user_with_role("it_support").await?;
+    let category = TicketCategory::factory().create().await?;
+    let asset_category = AssetCategory::factory().create().await?;
+    let available_asset = create!(Asset {
+        asset_code: "INTERNAL-AVAILABLE",
+        name: "Printer bersama",
+        asset_category_id: asset_category.id
+    })
+    .await?;
+    let archived_asset = create!(Asset {
+        asset_code: "INTERNAL-ARCHIVED",
+        name: "Printer lama",
+        asset_category_id: asset_category.id,
+        status: AssetStatus::Archived
+    })
+    .await?;
+
+    app.get("/tickets/create")
+        .acting_as(&support)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("can_select_any_assets", true)
+        .has_count("assets", 1);
+    app.post("/tickets")
+        .acting_as(&support)
+        .json(json!({
+            "subject": "Printer bersama bermasalah",
+            "description": "Tidak dapat mencetak.",
+            "category_id": category.id,
+            "asset_id": available_asset.id,
+            "priority": "medium"
+        }))
+        .await
+        .assert_redirect();
+    let ticket = Ticket::query()
+        .filter(Ticket::requester_id.eq(support.id))
+        .first()
+        .await?
+        .unwrap();
+    assert_eq!(ticket.asset_id, Some(available_asset.id));
+
+    app.post("/tickets")
+        .acting_as(&support)
+        .json(json!({
+            "subject": "Aset arsip",
+            "description": "Tidak boleh ditautkan.",
+            "category_id": category.id,
+            "asset_id": archived_asset.id,
+            "priority": "low"
+        }))
+        .await
+        .assert_invalid(&["asset_id"]);
+    app.assert_database_count("tickets", 1).await;
+
     Ok(())
 }

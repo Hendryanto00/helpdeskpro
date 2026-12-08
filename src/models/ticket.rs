@@ -4,7 +4,7 @@ use laravel::prelude::Enum;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use super::{TicketCategory, User};
+use super::{Asset, TicketCategory, User};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -50,6 +50,7 @@ pub struct Ticket {
     pub requester_id: u64,
     pub assignee_id: Option<u64>,
     pub category_id: u64,
+    pub asset_id: Option<u64>,
     pub subject: String,
     pub description: String,
     #[default]
@@ -66,6 +67,8 @@ pub struct Ticket {
     pub requester: BelongsTo<User>,
     #[belongs_to]
     pub assignee: BelongsTo<Option<User>>,
+    #[belongs_to]
+    pub asset: BelongsTo<Option<Asset>>,
 }
 
 #[model]

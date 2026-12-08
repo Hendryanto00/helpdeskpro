@@ -10,8 +10,9 @@ use serde::{Deserialize, Serialize};
 use crate::actions::ticket_attachments;
 
 use crate::models::{
-    AttachmentSummary, CommentVisibility, Ticket, TicketAssignmentHistory, TicketAttachment, TicketCategory,
-    TicketComment, TicketPolicy, TicketPriority, TicketStatus, TicketStatusHistory, User,
+    Asset, AssetAssignment, AssetStatus, AttachmentSummary, CommentVisibility, Ticket, TicketAssignmentHistory,
+    TicketAttachment, TicketCategory, TicketComment, TicketPolicy, TicketPriority, TicketStatus, TicketStatusHistory,
+    User,
 };
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, Enum)]
@@ -48,6 +49,14 @@ struct CommentData {
     attachments: Vec<AttachmentSummary>,
 }
 
+#[derive(Serialize)]
+struct TicketAssetOption {
+    id: u64,
+    asset_code: String,
+    name: String,
+    status: AssetStatus,
+}
+
 #[laravel::input(fills = Ticket)]
 #[validate(authorize(TicketPolicy::create))]
 pub struct StoreTicket {
@@ -57,6 +66,8 @@ pub struct StoreTicket {
     description: String,
     #[validate(required, exists(TicketCategory::id, filter = TicketCategory::is_active.eq(true)))]
     category_id: u64,
+    #[validate(exists(Asset::id))]
+    asset_id: Option<u64>,
     priority: TicketPriority,
     #[fill(skip)]
     #[serde(default)]
@@ -112,9 +123,11 @@ pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -
 pub async fn create(actor: Authenticated<User>) -> laravel::Result<Page> {
     actor.authorize(TicketPolicy::create, ()).await?;
     let categories = category_options(true).await?;
+    let can_select_any_assets = may_select_any_assets(&actor).await?;
+    let assets = ticket_asset_options(&actor, can_select_any_assets).await?;
     Ok(inertia::render(
         "tickets/Create",
-        props! { categories, priorities => TicketPriority::ALL },
+        props! { categories, assets, can_select_any_assets, priorities => TicketPriority::ALL },
     ))
 }
 
@@ -129,6 +142,7 @@ pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreTicket>)
         if !category.is_some_and(|category| category.is_active) {
             invalid!(category_id => "Kategori tidak aktif atau tidak tersedia. Pilih kategori lain.");
         }
+        validate_ticket_asset(&actor, input.asset_id).await?;
         let ticket = create!(Ticket {
             ticket_number: format!("HD-{}", laravel::str::ulid()),
             requester_id: actor.id,
@@ -171,7 +185,7 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
     actor.authorize(TicketPolicy::view, &ticket).await?;
     let ticket = Ticket::query()
         .filter(Ticket::id.eq(ticket.id))
-        .with((Ticket::category, Ticket::requester, Ticket::assignee))
+        .with((Ticket::category, Ticket::requester, Ticket::assignee, Ticket::asset))
         .first()
         .await?
         .or_abort(404)?;
@@ -182,6 +196,12 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
     } else {
         None
     };
+    let asset = ticket.asset.as_ref().map(|asset| TicketAssetOption {
+        id: asset.id,
+        asset_code: asset.asset_code.clone(),
+        name: asset.name.clone(),
+        status: asset.status,
+    });
     let histories = TicketStatusHistory::query()
         .filter(TicketStatusHistory::ticket_id.eq(ticket.id))
         .order_by(TicketStatusHistory::id)
@@ -240,12 +260,66 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
     Ok(inertia::render(
         "tickets/Show",
         props! {
-            ticket, category, histories, assignment_histories, transitions, comments, attachments, can_use_internal_notes,
+            ticket, category, asset, histories, assignment_histories, transitions, comments, attachments, can_use_internal_notes,
             requester_name => requester.name,
             assignee_name => assignee.map(|user| user.name),
             back_url, back_label
         },
     ))
+}
+
+async fn ticket_asset_options(actor: &User, can_select_any_assets: bool) -> laravel::Result<Vec<TicketAssetOption>> {
+    let mut query = Asset::query().filter(Asset::status.ne(AssetStatus::Archived));
+    if !can_select_any_assets {
+        query = query.has_where(Asset::active_assignments, AssetAssignment::user_id.eq(actor.id));
+    }
+
+    Ok(query
+        .order_by(Asset::asset_code)
+        .order_by(Asset::id)
+        .get()
+        .await?
+        .into_iter()
+        .map(|asset| TicketAssetOption {
+            id: asset.id,
+            asset_code: asset.asset_code,
+            name: asset.name,
+            status: asset.status,
+        })
+        .collect())
+}
+
+async fn may_select_any_assets(actor: &User) -> laravel::Result<bool> {
+    Ok(actor.can_manage_asset_masters().await? || actor.can_view_ticket_queue().await?)
+}
+
+async fn validate_ticket_asset(actor: &User, asset_id: Option<u64>) -> laravel::Result<()> {
+    let Some(asset_id) = asset_id else {
+        return Ok(());
+    };
+    let asset = Asset::query()
+        .filter(Asset::id.eq(asset_id))
+        .lock_for_update()
+        .first()
+        .await?
+        .or_abort(404)?;
+    if asset.status == AssetStatus::Archived {
+        invalid!(asset_id => "Aset arsip tidak dapat ditautkan ke tiket baru.");
+    }
+    if may_select_any_assets(actor).await? {
+        return Ok(());
+    }
+
+    let is_assigned_to_actor = AssetAssignment::query()
+        .filter(AssetAssignment::asset_id.eq(asset_id))
+        .filter(AssetAssignment::user_id.eq(actor.id))
+        .filter(AssetAssignment::returned_at.is_null())
+        .exists()
+        .await?;
+    if !is_assigned_to_actor {
+        invalid!(asset_id => "Pilih aset nonarsip yang sedang ditugaskan kepada Anda.");
+    }
+    Ok(())
 }
 
 async fn category_options(active_only: bool) -> laravel::Result<Vec<CategoryOption>> {

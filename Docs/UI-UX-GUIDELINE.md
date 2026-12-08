@@ -48,7 +48,7 @@ Menu harus ditampilkan berdasarkan izin, bukan hanya disembunyikan di frontend.
 ## 3. Layout dan Komponen
 - Sidebar pada desktop; navigasi ringkas pada layar kecil.
 - Header memuat judul halaman, breadcrumb bila relevan, dan notifikasi.
-- Gunakan `public/Logo-HelpdeskPro.png` sebagai sumber logo yang sama untuk favicon tab browser dan identitas di header aplikasi.
+- Gunakan `public/HelpDeskPro.ico` sebagai favicon tab browser dan `public/Logo-HelpdeskPro.png` untuk identitas di header aplikasi.
 - Konten utama menggunakan lebar yang nyaman dibaca.
 - Gunakan card untuk ringkasan, tabel untuk data terstruktur, dan form dengan kelompok field yang jelas.
 - Sediakan konfirmasi untuk tindakan destruktif/berdampak besar.
