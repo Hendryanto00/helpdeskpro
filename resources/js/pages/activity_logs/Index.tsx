@@ -25,7 +25,15 @@ const subjects: Record<string, string> = {
     location: 'Lokasi',
 };
 
-export default function Index({ logs, filters, role_names }: { logs: Paginated<ActivityLog>; filters: Filters; role_names: Record<string, string> }) {
+export default function Index({
+    logs,
+    filters,
+    role_names,
+}: {
+    logs: Paginated<ActivityLog>;
+    filters: Filters;
+    role_names: Record<string, string>;
+}) {
     return (
         <AppLayout title="Audit Aktivitas">
             <h1 className="text-2xl font-semibold">Audit Aktivitas</h1>
@@ -116,7 +124,9 @@ export default function Index({ logs, filters, role_names }: { logs: Paginated<A
                     {logs.data.map((log) => (
                         <li key={log.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-5">
                             <div className="flex flex-wrap items-start justify-between gap-3">
-                                <h2 className="wrap-break-words font-semibold">{auditActions[log.action] ?? log.action.replaceAll('_', ' ').replaceAll('.', ' / ')}</h2>
+                                <h2 className="wrap-break-words font-semibold">
+                                    {auditActions[log.action] ?? log.action.replaceAll('_', ' ').replaceAll('.', ' / ')}
+                                </h2>
                                 <time dateTime={log.created_at} className="text-xs text-slate-500">
                                     {ticketDate(log.created_at)} WIB
                                 </time>
@@ -144,7 +154,11 @@ export default function Index({ logs, filters, role_names }: { logs: Paginated<A
                                 <summary className="cursor-pointer text-sm font-medium text-indigo-700">
                                     Rincian perubahan
                                 </summary>
-                                <AuditChanges properties={log.properties} roleNames={role_names} subject={log.subject_type} />
+                                <AuditChanges
+                                    properties={log.properties}
+                                    roleNames={role_names}
+                                    subject={log.subject_type}
+                                />
                             </details>
                         </li>
                     ))}
