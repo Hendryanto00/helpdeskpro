@@ -61,6 +61,8 @@ Pembuatan tiket, histori awal, dan audit bersifat atomik. Kategori dipilih dari 
 ### ticket_comments
 `id` PK, `ticket_id` FK, `user_id` FK, `body` TEXT, `visibility` VARCHAR/ENUM (`public`, `internal`), timestamps.
 
+Implementasi tahap 8 menggunakan enum `public`/`internal`, body wajib maksimal 10.000 karakter, dan foreign key dengan pembatasan penghapusan. Aktor dan tiket ditetapkan server. Pesan serta audit `ticket.comment_created` disimpan dalam satu transaksi setelah tiket dikunci dan izin diperiksa ulang. Audit menyimpan ID pesan dan visibility tanpa menyalin isi pesan. Query percakapan disaring berdasarkan izin sebelum pagination 20 pesan, diurutkan ID terbaru terlebih dahulu. Props hanya memuat ID, isi, visibility, nama pengirim, dan waktu. Pelapor pemilik tiket tidak menerima catatan internal, termasuk jika memiliki role internal tambahan.
+
 ### ticket_attachments
 `id` PK, `ticket_id` FK, `comment_id` FK nullable, `uploaded_by` FK users, `original_name`, `storage_path`, `mime_type`, `size_bytes`, timestamps.
 

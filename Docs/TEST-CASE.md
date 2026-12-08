@@ -123,6 +123,20 @@ Hasil verifikasi 8 Desember 2026: **Pass** — seluruh 35 tes aplikasi lulus den
 | TC-TKT-CLOSE-05 | Pengguna lain atau pelapor mencoba memulai penanganan | Pengguna lain 404; pelapor tidak dapat memulai pekerjaan |
 | TC-TKT-CLOSE-06 | Alasan kosong/terlalu panjang, form kedaluwarsa, atau transisi ilegal | Ditolak tanpa mengubah timestamp, status, histori, atau audit |
 
+### Percakapan Tiket (Tahap 8)
+
+Sumber tes: `tests/ticket_comments.rs`.
+Hasil verifikasi 8 Desember 2026: **Pass** — 5 tes percakapan dan seluruh 40 tes aplikasi lulus secara serial. TypeScript, lint/format frontend, build produksi, Clippy, dan format Rust lulus. Pemeriksaan visual browser belum dilakukan.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-TKT-MSG-01 | Pelapor/petugas/Supervisor mengirim balasan publik | Isi, aktor dari sesi, tiket dari route, waktu, dan audit tersimpan; status tetap |
+| TC-TKT-MSG-02 | Petugas/Supervisor mengirim catatan internal | Tersimpan dan hanya terlihat bagi tim internal berwenang |
+| TC-TKT-MSG-03 | Pelapor memalsukan visibility atau memiliki role Supervisor | Penulisan internal ditolak; query dan jumlah pesan tetap hanya publik |
+| TC-TKT-MSG-04 | Guest, pengguna lain, admin tanpa izin tiket, petugas lain, atau akun nonaktif mengirim pesan | Akses ditolak tanpa pesan/audit parsial |
+| TC-TKT-MSG-05 | Isi kosong/>10.000 karakter atau visibility invalid | Validasi gagal tanpa perubahan data |
+| TC-TKT-MSG-06 | Lebih dari 20 pesan, termasuk internal | Pagination stabil terbaru dahulu; filter privasi berlaku sebelum count dan pagination |
+
 ## 5. Test Case — Aset
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |

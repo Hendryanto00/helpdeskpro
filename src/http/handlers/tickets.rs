@@ -7,8 +7,8 @@ use laravel::validation::invalid;
 use serde::{Deserialize, Serialize};
 
 use crate::models::{
-    Ticket, TicketAssignmentHistory, TicketCategory, TicketPolicy, TicketPriority, TicketStatus, TicketStatusHistory,
-    User,
+    CommentVisibility, Ticket, TicketAssignmentHistory, TicketCategory, TicketComment, TicketPolicy, TicketPriority,
+    TicketStatus, TicketStatusHistory, User,
 };
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, Enum)]
@@ -33,6 +33,15 @@ struct CategoryOption {
     id: u64,
     name: String,
     is_active: bool,
+}
+
+#[derive(Serialize)]
+struct CommentData {
+    id: u64,
+    body: String,
+    visibility: CommentVisibility,
+    author_name: String,
+    created_at: laravel::time::Timestamp,
 }
 
 #[laravel::input(fills = Ticket)]
@@ -166,6 +175,24 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
         .get()
         .await?;
     let transitions = ticket.status_transitions(&actor).await?;
+    let can_use_internal_notes = actor.can(TicketPolicy::internal_notes, &ticket).await?;
+    let mut comments = TicketComment::query().filter(TicketComment::ticket_id.eq(ticket.id));
+    if !can_use_internal_notes {
+        comments = comments.filter(TicketComment::visibility.eq(CommentVisibility::Public));
+    }
+    let comments = comments
+        .with(TicketComment::user)
+        .order_by(TicketComment::id.desc())
+        .paginate(20)
+        .await?
+        .map(|comment| CommentData {
+            id: comment.id,
+            author_name: comment.user.name.clone(),
+            body: comment.body,
+            visibility: comment.visibility,
+            created_at: comment.created_at,
+        })
+        .with_query_string();
     let back_url = if actor.can_view_ticket_queue().await? {
         "/tickets/queue"
     } else {
@@ -179,7 +206,7 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
     Ok(inertia::render(
         "tickets/Show",
         props! {
-            ticket, category, histories, assignment_histories, transitions,
+            ticket, category, histories, assignment_histories, transitions, comments, can_use_internal_notes,
             requester_name => requester.name,
             assignee_name => assignee.map(|user| user.name),
             back_url, back_label

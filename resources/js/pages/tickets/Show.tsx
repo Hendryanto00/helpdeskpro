@@ -1,4 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
+import TicketConversation from '../../components/TicketConversation';
+import type { ConversationProps } from '../../components/TicketConversation';
 import { PriorityBadge, StatusBadge, statusLabels, ticketDate } from '../../components/TicketMeta';
 import type { TicketCategoryOption, TicketStatus, TicketSummary } from '../../components/TicketMeta';
 import AppLayout from '../../layouts/AppLayout';
@@ -16,6 +18,8 @@ interface Props {
     back_url: string;
     back_label: string;
     transitions: TicketStatus[];
+    comments: ConversationProps['comments'];
+    can_use_internal_notes: boolean;
     histories: {
         id: number;
         old_status: TicketStatus | null;
@@ -41,6 +45,8 @@ export default function Show({
     histories,
     assignment_histories,
     transitions,
+    comments,
+    can_use_internal_notes,
 }: Props) {
     return (
         <AppLayout title={`Tiket ${ticket.ticket_number}`}>
@@ -180,6 +186,7 @@ export default function Show({
                     </div>
                 </section>
             )}
+            <TicketConversation ticketId={ticket.id} comments={comments} canUseInternalNotes={can_use_internal_notes} />
             <section aria-labelledby="history-title" className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
                 <h2 id="history-title" className="font-semibold">
                     Riwayat status

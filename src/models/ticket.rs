@@ -156,4 +156,12 @@ impl TicketPolicy {
                 || (ticket.requester_id == user.id
                     && matches!(ticket.status, TicketStatus::Resolved | TicketStatus::Closed))))
     }
+
+    pub async fn internal_notes(user: &User, ticket: &Ticket) -> laravel::Result<bool> {
+        Ok(user.is_active
+            && user.id != ticket.requester_id
+            && (user.is_supervisor().await?
+                || (user.is_it_support().await?
+                    && (ticket.status == TicketStatus::Open || ticket.assignee_id == Some(user.id)))))
+    }
 }

@@ -67,6 +67,8 @@ Implementasi tahap 7:
 - Catatan internal hanya dapat dilihat oleh role internal.
 - Sistem harus membedakan kedua jenis pesan secara jelas pada UI dan query akses.
 
+Implementasi tahap 8: balasan publik dapat dikirim pengguna aktif yang boleh melihat tiket. Catatan internal dapat ditulis/dibaca Supervisor atau IT Support yang berwenang melihat tiket, selama bukan pelapor tiket tersebut. Form publik dan internal dibedakan dengan label serta penjelasan pembacanya. Percakapan menampilkan nama pengirim, waktu WIB, jenis pesan, dan pagination; catatan internal disaring di server sebelum menghitung jumlah pesan. Penambahan pesan tidak otomatis mengubah status tiket.
+
 ## 6. Alur Manajemen Aset
 
 ```mermaid
