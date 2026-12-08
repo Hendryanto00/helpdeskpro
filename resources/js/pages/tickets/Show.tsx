@@ -93,6 +93,9 @@ export default function Show({
                                 {category.name}
                                 {category.is_active ? '' : ' (nonaktif)'}
                             </dd>
+                            <dd className="mt-2 whitespace-pre-line text-xs leading-6 text-slate-500">
+                                {category.description?.trim() || 'Belum ada keterangan tambahan untuk kategori ini.'}
+                            </dd>
                         </div>
                         <div>
                             <dt className="text-slate-500">Aset terkait</dt>

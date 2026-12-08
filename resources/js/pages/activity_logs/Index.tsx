@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import AppLayout from '../../layouts/AppLayout';
 import Pagination from '../../components/Pagination';
+import AuditChanges, { auditActions } from '../../components/AuditChanges';
 import { ticketDate } from '../../components/TicketMeta';
 import type { Paginated } from '../../types/assets';
 
@@ -24,7 +25,7 @@ const subjects: Record<string, string> = {
     location: 'Lokasi',
 };
 
-export default function Index({ logs, filters }: { logs: Paginated<ActivityLog>; filters: Filters }) {
+export default function Index({ logs, filters, role_names }: { logs: Paginated<ActivityLog>; filters: Filters; role_names: Record<string, string> }) {
     return (
         <AppLayout title="Audit Aktivitas">
             <h1 className="text-2xl font-semibold">Audit Aktivitas</h1>
@@ -43,7 +44,7 @@ export default function Index({ logs, filters }: { logs: Paginated<ActivityLog>;
                                 name="action"
                                 defaultValue={filters.action}
                                 maxLength={100}
-                                placeholder="Contoh: ticket.status_changed"
+                                placeholder="Cari aksi, misalnya ticket.created"
                                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
                             />
                         </div>
@@ -115,7 +116,7 @@ export default function Index({ logs, filters }: { logs: Paginated<ActivityLog>;
                     {logs.data.map((log) => (
                         <li key={log.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-5">
                             <div className="flex flex-wrap items-start justify-between gap-3">
-                                <h2 className="break-all font-semibold">{log.action}</h2>
+                                <h2 className="break-words font-semibold">{auditActions[log.action] ?? log.action.replaceAll('_', ' ').replaceAll('.', ' / ')}</h2>
                                 <time dateTime={log.created_at} className="text-xs text-slate-500">
                                     {ticketDate(log.created_at)} WIB
                                 </time>
@@ -143,9 +144,7 @@ export default function Index({ logs, filters }: { logs: Paginated<ActivityLog>;
                                 <summary className="cursor-pointer text-sm font-medium text-indigo-700">
                                     Rincian perubahan
                                 </summary>
-                                <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-xs">
-                                    {JSON.stringify(log.properties, null, 2)}
-                                </pre>
+                                <AuditChanges properties={log.properties} roleNames={role_names} subject={log.subject_type} />
                             </details>
                         </li>
                     ))}

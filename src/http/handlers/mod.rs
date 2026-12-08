@@ -6,6 +6,7 @@ pub mod asset_returns;
 pub mod assets;
 pub mod assigned_tickets;
 pub mod dashboard;
+pub mod guides;
 pub mod locations;
 pub mod notifications;
 pub mod sessions;

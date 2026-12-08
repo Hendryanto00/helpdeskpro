@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
-use crate::models::{ActivityLog, User, UserPolicy};
+use crate::models::{ActivityLog, Role, User, UserPolicy};
 
 #[laravel::query]
 pub struct Filters {
@@ -30,6 +30,12 @@ struct LogData {
 
 pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -> laravel::Result<Page> {
     actor.authorize(UserPolicy::manage, ()).await?;
+    let role_names: std::collections::BTreeMap<u64, String> = Role::query()
+        .get()
+        .await?
+        .into_iter()
+        .map(|role| (role.id, role.name))
+        .collect();
     let mut query = ActivityLog::query().with(ActivityLog::actor);
     if let Some(action) = &filters.action {
         query = query.filter(ActivityLog::action.contains(action));
@@ -62,7 +68,7 @@ pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -
     Ok(inertia::render(
         "activity_logs/Index",
         props! {
-            logs, filters => props! { action => filters.action.unwrap_or_default(),
+            logs, role_names, filters => props! { action => filters.action.unwrap_or_default(),
                 subject_type => filters.subject_type.unwrap_or_default(), user_id => filters.user_id, subject_id => filters.subject_id }
         },
     ))

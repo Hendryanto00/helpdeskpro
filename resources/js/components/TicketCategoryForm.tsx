@@ -64,7 +64,8 @@ export default function TicketCategoryForm({ category }: { category?: TicketCate
                             aria-describedby="description-help description-error"
                         />
                         <p id="description-help" className="mt-2 text-sm text-slate-500">
-                            Jelaskan jenis masalah yang termasuk kategori ini. Maksimal 2.000 karakter.
+                            Jelaskan cakupan masalah dan contoh singkat. Keterangan ini ditampilkan kepada pelapor saat
+                            memilih kategori dan membaca detail tiket. Maksimal 2.000 karakter.
                         </p>
                         {errors.description && (
                             <p id="description-error" role="alert" className="mt-2 text-sm text-red-700">

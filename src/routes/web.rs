@@ -4,12 +4,12 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     activity_logs, asset_archives, asset_assignments, asset_categories, asset_returns, assets, assigned_tickets,
-    dashboard, locations, notifications, sessions, ticket_assignments, ticket_attachments, ticket_categories,
-    ticket_claims, ticket_comments, ticket_queue, ticket_statuses, tickets, users,
+    dashboard, guides, locations, notifications, sessions, ticket_assignments, ticket_attachments, ticket_categories,
+    ticket_claims, ticket_comments, ticket_queue, ticket_statuses, tickets, users, welcome,
 };
 
 pub fn routes(route: &mut Router) {
-    route.get("/", async || Redirect::to("/dashboard"));
+    route.get("/", welcome::show);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
@@ -18,6 +18,7 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
+        route.get("/guide", guides::show);
         route.post("/logout", sessions::destroy);
         route.get("/notifications", notifications::index);
         route.put("/notifications/{notification}", notifications::update);

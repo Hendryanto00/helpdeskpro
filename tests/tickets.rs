@@ -395,3 +395,38 @@ async fn internal_ticket_creators_can_link_any_non_archived_asset(app: Applicati
 
     Ok(())
 }
+
+#[laravel::test]
+async fn category_descriptions_are_available_to_requesters_on_form_list_and_detail(
+    app: Application,
+) -> laravel::Result<()> {
+    let requester = User::factory().create().await?;
+    let description = "Gangguan laptop, monitor, dan perangkat kerja. Sertakan gejala dan pesan kesalahan.";
+    let category = create!(TicketCategory {
+        name: "Perangkat kerja",
+        description
+    })
+    .await?;
+    app.get("/tickets/create")
+        .acting_as(&requester)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("categories.0.id", category.id)
+        .equals("categories.0.description", description);
+    app.get("/tickets")
+        .acting_as(&requester)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("categories.0.description", description);
+    let ticket = ticket_for(&requester, &category, "Laptop bermasalah").await?;
+    app.get(format!("/tickets/{}", ticket.id))
+        .acting_as(&requester)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("category.name", "Perangkat kerja")
+        .equals("category.description", description);
+    Ok(())
+}

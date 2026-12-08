@@ -5,6 +5,7 @@ export interface TicketCategoryOption {
     id: number;
     name: string;
     is_active: boolean;
+    description: string | null;
 }
 export interface TicketSummary {
     id: number;

@@ -1,3 +1,4 @@
+import { YourRole } from '../components/RoleGuide';
 import { Form, Link } from '@inertiajs/react';
 import AppLayout from '../layouts/AppLayout';
 import {
@@ -129,6 +130,8 @@ export default function Dashboard({ name, ticket_scope, filters, tickets, assets
                     Buat tiket
                 </Link>
             </div>
+
+            <YourRole />
 
             <section aria-labelledby="period-title" className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
                 <h2 id="period-title" className="font-semibold">

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Form, Link, usePage } from '@inertiajs/react';
 import { assetStatusLabels } from '../../components/AssetMeta';
 import { AttachmentInput } from '../../components/TicketAttachments';
@@ -15,6 +16,8 @@ interface Props {
 
 export default function Create({ categories, priorities, assets, can_select_any_assets }: Props) {
     const { can_manage_ticket_categories } = usePage<{ can_manage_ticket_categories: boolean }>().props;
+    const [categoryId, setCategoryId] = useState('');
+    const selectedCategory = categories.find((category) => String(category.id) === categoryId);
     const inputClass =
         'mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200';
     return (
@@ -47,7 +50,7 @@ export default function Create({ categories, priorities, assets, can_select_any_
                     action="/tickets"
                     method="post"
                     encType="multipart/form-data"
-                    className="mt-6 max-w-2xl rounded-xl border border-slate-200 bg-white p-6"
+                    className="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
                 >
                     {({ errors, processing }) => (
                         <div className="flex flex-col gap-6">
@@ -79,11 +82,14 @@ export default function Create({ categories, priorities, assets, can_select_any_
                                 <select
                                     id="category_id"
                                     name="category_id"
-                                    defaultValue=""
+                                    value={categoryId}
+                                    onChange={(event) => setCategoryId(event.target.value)}
                                     required
                                     className={inputClass}
                                     aria-invalid={!!errors.category_id}
-                                    aria-describedby={errors.category_id ? 'category-error' : undefined}
+                                    aria-describedby={
+                                        errors.category_id ? 'category-help category-error' : 'category-help'
+                                    }
                                 >
                                     <option value="" disabled>
                                         Pilih kategori masalah
@@ -94,6 +100,28 @@ export default function Create({ categories, priorities, assets, can_select_any_
                                         </option>
                                     ))}
                                 </select>
+                                <div
+                                    id="category-help"
+                                    aria-live="polite"
+                                    className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 text-sm leading-6"
+                                >
+                                    {selectedCategory ? (
+                                        <>
+                                            <p className="font-semibold text-indigo-900">
+                                                Tentang kategori {selectedCategory.name}
+                                            </p>
+                                            <p className="mt-1 whitespace-pre-line text-slate-600">
+                                                {selectedCategory.description?.trim() ||
+                                                    'Administrator belum menambahkan keterangan untuk kategori ini. Pilih jika namanya paling sesuai dengan kendala Anda, lalu jelaskan detailnya pada deskripsi masalah.'}
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <p className="text-slate-600">
+                                            Pilih kategori untuk membaca cakupan masalahnya. Keterangan kategori
+                                            membantu Anda mengarahkan laporan ke jenis kendala yang sesuai.
+                                        </p>
+                                    )}
+                                </div>
                                 {errors.category_id && (
                                     <p id="category-error" role="alert" className="mt-2 text-sm text-red-700">
                                         {errors.category_id}

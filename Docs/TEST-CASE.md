@@ -256,6 +256,12 @@ Notifikasi tersimpan dalam transaksi tiket pada pembuatan, penugasan, perubahan 
 | TC-AUD-03 | Filter gabungan aksi/jenis objek/ID objek/aktor | Hanya log cocok yang tampil beserta rincian perubahan; password/email aktor tidak ada pada props |
 | TC-AUD-04 | Pagination, aktor sistem, dan percobaan perubahan log | Urutan stabil; aktor null ditampilkan aman; log tidak dapat dihapus/ditambah melalui halaman audit |
 
+### Pembaruan Landing Page, Sidebar, dan Panduan Role
+
+Hasil verifikasi 8 Desember 2026: **Pass** — seluruh 83 tes aplikasi lulus secara serial. Tes landing page publik menggantikan ekspektasi redirect lama; tes tambahan memverifikasi ringkasan akun hanya berisi ID/nama/role, akses panduan untuk akun aktif termasuk multi-role, serta deskripsi kategori untuk pelapor pada form/daftar/detail tiket. Typecheck, lint/format frontend, Clippy tanpa warning, format Rust, dan build produksi lulus.
+
+Preview browser headless memeriksa landing page pada desktop 1440 px dan ponsel 390 px, serta login pada ponsel 390 px; tidak ditemukan overflow horizontal. Font eksternal yang menunda tampilan teks diganti font sistem. Pemeriksaan interaksi sidebar dan alur lengkap browser setelah login dengan setiap role masih termasuk UAT tahap 15.
+
 ## 7. Pengujian Nonfungsional
 - **SEC-01:** Uji akses langsung ke resource tanpa izin.
 - **SEC-02:** Uji input HTML/script untuk memastikan output di-escape.

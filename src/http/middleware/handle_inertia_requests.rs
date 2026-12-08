@@ -3,6 +3,13 @@ use laravel::prelude::*;
 
 pub struct HandleInertiaRequests;
 
+#[derive(serde::Serialize)]
+struct AuthUserData {
+    id: u64,
+    name: String,
+    roles: Vec<String>,
+}
+
 impl inertia::Middleware for HandleInertiaRequests {
     fn configure(&self, config: inertia::Config) -> inertia::Config {
         config.encrypt_history(true)
@@ -34,7 +41,21 @@ impl inertia::Middleware for HandleInertiaRequests {
         } else {
             0
         };
+        let auth_user = if let Some(user) = &user {
+            let mut roles: Vec<String> = user.roles().get().await?.into_iter().map(|role| role.slug).collect();
+            if roles.is_empty() {
+                roles.push("requester".to_owned());
+            }
+            Some(AuthUserData {
+                id: user.id,
+                name: user.name.clone(),
+                roles,
+            })
+        } else {
+            None
+        };
         Ok(props! {
+            auth_user,
             unread_notifications,
             can_view_activity_logs => can_manage_users,
             can_manage_users,

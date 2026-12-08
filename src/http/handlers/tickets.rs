@@ -36,6 +36,7 @@ pub struct Filters {
 struct CategoryOption {
     id: u64,
     name: String,
+    description: Option<String>,
     is_active: bool,
 }
 
@@ -344,6 +345,7 @@ async fn category_options(active_only: bool) -> laravel::Result<Vec<CategoryOpti
         .map(|category| CategoryOption {
             id: category.id,
             name: category.name,
+            description: category.description,
             is_active: category.is_active,
         })
         .collect())

@@ -53,6 +53,16 @@ Menu harus ditampilkan berdasarkan izin, bukan hanya disembunyikan di frontend.
 - Gunakan card untuk ringkasan, tabel untuk data terstruktur, dan form dengan kelompok field yang jelas.
 - Sediakan konfirmasi untuk tindakan destruktif/berdampak besar.
 
+### Implementasi UI — 8 Desember 2026
+
+- `/` menjadi landing page publik HelpDeskPro, berisi pengantar layanan, alur pelaporan, dan perbandingan fitur lima role. CTA mengarah ke login atau dashboard sesuai sesi pengguna.
+- Login menggunakan tampilan dua kolom di desktop dan form satu kolom di ponsel. Tersedia tautan kembali ke landing page dan penjelasan bahwa akun disiapkan Administrator.
+- Sidebar desktop mengelompokkan Ruang kerja, Layanan bantuan, Inventaris, Administrasi, serta Bantuan. Hanya menu yang diizinkan server yang ditampilkan; menu aktif diberi indikator. Di ponsel, sidebar menjadi dialog navigasi dengan tombol buka/tutup, fokus modal, dan dukungan Escape. Dialog ditutup ketika beralih ke lebar desktop.
+- Sidebar menampilkan nama dan role akun. Dashboard memberi ringkasan role serta tautan `/guide` untuk penjelasan fitur aktif, perbedaan role, status tiket, lampiran, dan privasi percakapan. Istilah Employee dijelaskan sebagai Pelapor/Requester. Administrator dan Asset Manager tidak otomatis diberi akses tiket tim.
+- Header menjelaskan kegunaan halaman dan menampilkan jumlah notifikasi belum dibaca. Footer menyediakan tautan panduan dan landing page. Tersedia skip link ke konten utama dan indikator fokus keyboard.
+- Deskripsi kategori yang diisi Administrator ditampilkan langsung ketika kategori dipilih pada Buat Tiket, serta pada detail tiket. Kategori tanpa deskripsi diberi pesan penjelas. Form pengelolaan kategori menjelaskan bahwa keterangannya akan dibaca pelapor.
+- Gunakan font sistem tanpa ketergantungan unduhan font eksternal agar teks langsung terbaca, beserta warna indigo/slate yang mengikuti komponen aplikasi.
+
 ## 4. Status dan Prioritas
 Gunakan label teks bersama indikator visual; jangan mengandalkan warna saja.
 
