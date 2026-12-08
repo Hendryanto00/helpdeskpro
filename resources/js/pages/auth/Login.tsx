@@ -3,7 +3,7 @@ import { Form, Head } from '@inertiajs/react';
 export default function Login() {
     return (
         <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12 text-slate-900">
-            <Head title="Masuk — HelpDeskPro" />
+            <Head title="Masuk | HelpDeskPro" />
             <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
                 <p className="text-sm font-semibold tracking-wide text-indigo-600">HelpDeskPro</p>
                 <h1 className="mt-4 text-2xl font-semibold">Masuk ke akun Anda</h1>

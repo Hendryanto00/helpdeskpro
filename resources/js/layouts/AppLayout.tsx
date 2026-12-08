@@ -19,7 +19,7 @@ export default function AppLayout({ title, children }: { title: string; children
     }>().props;
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
-            <Head title={`${title} — HelpDeskPro`} />
+            <Head title={`${title} | HelpDeskPro`} />
             <header className="border-b border-slate-200 bg-white">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
                     <Link href="/dashboard" className="flex items-center">
