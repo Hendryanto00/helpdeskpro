@@ -191,7 +191,7 @@ export default function AppLayout({ title, children }: { title: string; children
                                                 >
                                                     <Icon
                                                         name={item.icon}
-                                                        className={`size-[18px] shrink-0 ${active ? 'text-indigo-100' : 'text-slate-400'}`}
+                                                        className={`size-4.5 shrink-0 ${active ? 'text-indigo-100' : 'text-slate-400'}`}
                                                     />
                                                     <span className="flex-1">{item.label}</span>
                                                     {!!item.badge && (

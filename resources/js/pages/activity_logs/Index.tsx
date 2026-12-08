@@ -116,7 +116,7 @@ export default function Index({ logs, filters, role_names }: { logs: Paginated<A
                     {logs.data.map((log) => (
                         <li key={log.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-5">
                             <div className="flex flex-wrap items-start justify-between gap-3">
-                                <h2 className="break-words font-semibold">{auditActions[log.action] ?? log.action.replaceAll('_', ' ').replaceAll('.', ' / ')}</h2>
+                                <h2 className="wrap-break-words font-semibold">{auditActions[log.action] ?? log.action.replaceAll('_', ' ').replaceAll('.', ' / ')}</h2>
                                 <time dateTime={log.created_at} className="text-xs text-slate-500">
                                     {ticketDate(log.created_at)} WIB
                                 </time>
