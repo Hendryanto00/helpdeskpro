@@ -28,7 +28,11 @@ export interface Paginated<T> {
 
 export type AssetCondition = 'good' | 'fair' | 'damaged' | 'retired';
 export type AssetStatus = 'available' | 'assigned' | 'maintenance' | 'archived';
-export interface AssetCategoryOption { id: number; name: string; is_active: boolean }
+export interface AssetCategoryOption {
+    id: number;
+    name: string;
+    is_active: boolean;
+}
 
 export interface Asset {
     id: number;

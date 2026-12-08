@@ -2,15 +2,21 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
-    const { can_manage_users, can_manage_ticket_categories, can_view_ticket_queue, can_manage_asset_masters, can_view_assets, status } =
-        usePage<{
-            can_manage_users: boolean;
-            can_manage_ticket_categories: boolean;
-            can_view_ticket_queue: boolean;
-            can_manage_asset_masters: boolean;
-            can_view_assets: boolean;
-            status?: string;
-        }>().props;
+    const {
+        can_manage_users,
+        can_manage_ticket_categories,
+        can_view_ticket_queue,
+        can_manage_asset_masters,
+        can_view_assets,
+        status,
+    } = usePage<{
+        can_manage_users: boolean;
+        can_manage_ticket_categories: boolean;
+        can_view_ticket_queue: boolean;
+        can_manage_asset_masters: boolean;
+        can_view_assets: boolean;
+        status?: string;
+    }>().props;
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
             <Head title={`${title} — HelpDeskPro`} />

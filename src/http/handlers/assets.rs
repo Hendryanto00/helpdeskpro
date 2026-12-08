@@ -255,7 +255,8 @@ fn validate_details(
         invalid!(status => "Status yang dapat dipilih adalah Tersedia atau Pemeliharaan. Gunakan tindakan khusus untuk penugasan atau arsip.");
     }
     if let (Some(purchase), Some(warranty)) = (purchase_date, warranty_until)
-        && warranty < purchase {
+        && warranty < purchase
+    {
         invalid!(warranty_until => "Tanggal akhir garansi tidak boleh sebelum tanggal pembelian.");
     }
     Ok(())
