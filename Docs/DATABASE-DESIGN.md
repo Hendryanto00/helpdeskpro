@@ -83,8 +83,14 @@ Implementasi tahap 5 menampilkan antrean Open untuk IT Support dan Supervisor. S
 ### asset_categories
 `id` PK, `name` UNIQUE, `description` nullable, `is_active`, timestamps.
 
+Implementasi tahap 10: nama wajib dan unik maksimal 100 karakter; deskripsi opsional maksimal 2.000 karakter; `is_active` default true. Administrator dan Asset Manager aktif dapat menambah, mengubah, menonaktifkan, serta mengaktifkan kembali kategori. Tidak ada penghapusan fisik. Daftar mendukung pencarian nama, filter status, dan pagination 15 baris dengan urutan nama lalu ID.
+
 ### locations
-`id` PK, `name`, `parent_id` FK locations nullable, `description` nullable, timestamps. Struktur parent memungkinkan lokasi bertingkat.
+`id` PK, `name`, `parent_id` FK locations nullable, `description` nullable, `is_active` default true, timestamps. Struktur parent memungkinkan lokasi bertingkat.
+
+Implementasi tahap 10: nama wajib maksimal 100 karakter (tidak unik global agar nama ruangan dapat berulang pada gedung berbeda), deskripsi opsional maksimal 2.000 karakter, dan foreign key induk membatasi penghapusan. Administrator dan Asset Manager aktif memiliki hak kelola. Parent kosong berarti lokasi utama. Perubahan hierarki dikunci dalam urutan ID di dalam transaksi agar perpindahan bersamaan tidak menghasilkan siklus. Induk tidak boleh dirinya sendiri atau turunannya; lokasi aktif harus memiliki induk aktif; lokasi dengan anak aktif tidak dapat dinonaktifkan. Form edit mengecualikan lokasi sendiri dan seluruh turunannya dari pilihan induk. Daftar mendukung pencarian nama, filter status/induk, dan pagination 15 baris; `parent_id=0` pada filter berarti tanpa induk.
+
+Pembuatan/perubahan kedua master menyimpan audit aktor, waktu, nilai sebelum/sesudah, dan aksi `asset_category.created`/`asset_category.updated` atau `location.created`/`location.updated` dalam transaksi yang sama. Status nonaktif mempertahankan record sebagai acuan histori aset pada tahap berikutnya.
 
 ### assets
 | Kolom | Tipe konseptual | Aturan |

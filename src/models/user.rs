@@ -42,6 +42,10 @@ impl User {
     pub async fn can_view_ticket_queue(&self) -> laravel::Result<bool> {
         Ok(self.is_active && (self.is_it_support().await? || self.is_supervisor().await?))
     }
+
+    pub async fn can_manage_asset_masters(&self) -> laravel::Result<bool> {
+        Ok(self.is_active && (self.is_administrator().await? || self.has_role("asset_manager").await?))
+    }
 }
 
 pub struct UserPolicy;

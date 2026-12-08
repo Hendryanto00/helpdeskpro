@@ -153,6 +153,24 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 6 tes lampiran dan seluruh 46 tes
 
 ## 5. Test Case — Aset
 
+### Master Kategori Aset dan Lokasi (Tahap 10)
+
+Sumber tes: `tests/asset_categories.rs` (4 tes) dan `tests/locations.rs` (6 tes).
+Hasil verifikasi 8 Desember 2026: **Pass** — 10 tes tahap 10 dan seluruh 56 tes aplikasi lulus secara serial. TypeScript, lint/format frontend, build produksi, Clippy tanpa warning, dan format Rust lulus. Pemeriksaan visual browser belum dilakukan.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-AST-MASTER-01 | Administrator/Asset Manager aktif membuka daftar/form dan mengirim perubahan | Diizinkan; menu master tampil sesuai izin |
+| TC-AST-MASTER-02 | Guest, role lain, atau akun nonaktif mengakses master | Login diwajibkan atau akses ditolak; data/audit tidak berubah |
+| TC-AST-CAT-01 | Tambah/edit kategori, nonaktifkan lalu aktifkan lagi | Nama/status/deskripsi dan audit aktor/sebelum/sesudah tersimpan; record tetap ada |
+| TC-AST-CAT-02 | Nama kosong/duplikat/terlalu panjang atau deskripsi >2.000 karakter | Validasi gagal tanpa audit/data parsial |
+| TC-AST-CAT-03 | Cari kategori, filter aktif, dan lanjut halaman | Hasil terurut stabil, maksimal 15 baris, filter bertahan pada tautan |
+| TC-AST-LOC-01 | Tambah gedung lalu lokasi anak | Parent dan audit tersimpan; pilihan induk menampilkan jalur lengkap |
+| TC-AST-LOC-02 | Parent tidak ada, menunjuk diri sendiri, atau menunjuk turunan | Ditolak tanpa perubahan hierarki atau audit |
+| TC-AST-LOC-03 | Nonaktifkan induk dengan anak aktif atau aktifkan anak di bawah induk nonaktif | Ditolak; setelah anak dipindahkan/dinonaktifkan, penonaktifan induk diperbolehkan |
+| TC-AST-LOC-04 | Edit lokasi dan pindahkan ke gedung lain | Diri sendiri/turunan tidak menjadi pilihan; perubahan serta nilai sebelum/sesudah tercatat |
+| TC-AST-LOC-05 | Cari/filter status/induk, tanpa induk, dan pagination | Cakupan benar, nama boleh berulang lintas gedung, filter bertahan, hasil kosong tersedia |
+
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
 |---|---|---|---|
 | TC-AST-01 | Buat aset valid | Isi kode dan data wajib | Aset tersimpan |
@@ -208,17 +226,17 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 6 tes lampiran dan seluruh 46 tes
 - Alur tiket dan histori aset konsisten.
 - Hasil pengujian dan bukti terdokumentasi.
 
-## 11. Rencana Tahap MVP Setelah Lampiran
+## 11. Rencana Tahap MVP
 
-Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor persyaratan resmi. Setelah tahap 9, tersisa 6 tahap:
+Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor persyaratan resmi. Tahap 10 sudah diimplementasikan; setelah tahap 10 tersisa 5 tahap (11–15):
 
 | Tahap | Cakupan | Acuan |
 |---|---|---|
-| 10 | Master kategori aset dan lokasi | PRD 5.2; FR-AST-03 |
+| 10 (selesai) | Master kategori aset dan lokasi | PRD 5.2; FR-AST-03 |
 | 11 | Data aset, pencarian/filter, perubahan kondisi, dan arsip | PRD 5.2; FR-AST-01/02/03/06 |
 | 12 | Penanggung jawab, histori penempatan/kondisi, dan relasi aset–tiket | PRD 5.2; FR-AST-04/05 |
 | 13 | Dashboard sesuai role, ringkasan tiket/aset, laporan dan filter periode | PRD 5.3; FR-RPT-01 s.d. 04 |
 | 14 | Notifikasi dalam aplikasi dan penelusuran audit aktivitas | PRD 5.1/7; FR-NOT-01/02; FR-AUD-01 |
 | 15 | UAT, pemeriksaan akses/responsif/kinerja, backup/pemulihan, kesiapan rilis, serta pemulihan password jika kanal email dikonfigurasi | PRD 7; SRS 4.1/6/8/9/10 |
 
-Ekspor laporan, integrasi email notifikasi, SLA kompleks, dan fitur di luar MVP tidak dihitung dalam 6 tahap ini.
+Ekspor laporan, integrasi email notifikasi, SLA kompleks, dan fitur di luar MVP tidak dihitung dalam 5 tahap yang tersisa.

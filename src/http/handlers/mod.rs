@@ -1,5 +1,7 @@
+pub mod asset_categories;
 pub mod assigned_tickets;
 pub mod dashboard;
+pub mod locations;
 pub mod sessions;
 pub mod ticket_assignments;
 pub mod ticket_attachments;

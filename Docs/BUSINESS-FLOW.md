@@ -87,7 +87,12 @@ flowchart TD
     I --> J[Arsipkan jika tidak digunakan]
 ```
 
+### 6.1 Master Kategori dan Lokasi (Tahap 10)
+
+Sebelum mengelola inventaris, Administrator atau Asset Manager aktif menyiapkan kategori aset dan lokasi melalui menu masing-masing. Kategori memiliki nama unik serta status aktif. Lokasi dapat disusun sebagai Gedung → Lantai → Ruangan; lokasi induk ditampilkan dengan jalur lengkap agar nama yang sama pada gedung berbeda dapat dibedakan. Perpindahan lokasi tidak boleh membentuk siklus. Untuk menonaktifkan induk, pengguna harus menonaktifkan atau memindahkan anak aktif terlebih dahulu. Data master tidak dihapus fisik; perubahan serta audit tersimpan dalam satu transaksi. Role lain tidak mendapat akses halaman maupun perubahan master ini.
+
 ## 7. Alur Perubahan Penanggung Jawab Aset
+
 1. Asset Manager membuka detail aset.
 2. Memilih tindakan Ubah Penanggung Jawab.
 3. Memilih pengguna dan tanggal efektif.
