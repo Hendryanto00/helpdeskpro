@@ -1,3 +1,4 @@
+pub mod activity_logs;
 pub mod asset_archives;
 pub mod asset_assignments;
 pub mod asset_categories;
@@ -6,6 +7,7 @@ pub mod assets;
 pub mod assigned_tickets;
 pub mod dashboard;
 pub mod locations;
+pub mod notifications;
 pub mod sessions;
 pub mod ticket_assignments;
 pub mod ticket_attachments;

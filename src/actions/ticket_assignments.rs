@@ -58,6 +58,14 @@ pub async fn assign(ticket_id: u64, assignee_id: u64, actor_id: u64) -> laravel:
         .insert()
         .await?;
 
+        super::ticket_notifications::record(
+            &ticket,
+            actor_id,
+            "ticket.assigned",
+            "Petugas penanggung jawab tiket telah ditetapkan.",
+            false,
+        )
+        .await?;
         Ok(())
     })
     .await

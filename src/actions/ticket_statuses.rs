@@ -73,6 +73,14 @@ pub async fn transition(
         )
         .insert()
         .await?;
+        super::ticket_notifications::record(
+            &ticket,
+            actor.id,
+            "ticket.status_changed",
+            "Status tiket telah diperbarui. Buka tiket untuk melihat perkembangannya.",
+            false,
+        )
+        .await?;
         Ok(())
     })
     .await

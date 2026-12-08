@@ -1,6 +1,8 @@
+mod activity_log;
 mod asset;
 mod asset_category;
 mod location;
+mod notification;
 mod role;
 mod ticket;
 mod ticket_attachment;
@@ -17,3 +19,6 @@ pub use ticket_attachment::{AttachmentSummary, TicketAttachment};
 pub use ticket_category::{TicketCategory, TicketCategoryFactory, TicketCategoryPolicy};
 pub use ticket_comment::{CommentVisibility, TicketComment};
 pub use user::{User, UserFactory, UserPolicy};
+
+pub use activity_log::ActivityLog;
+pub use notification::Notification;

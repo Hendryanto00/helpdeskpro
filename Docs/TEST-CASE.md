@@ -231,6 +231,31 @@ Filter `start_date` dan `end_date` menggunakan tanggal pembuatan tiket/pencatata
 | TC-NOT-02 | Notifikasi privat | Periksa notifikasi requester | Catatan internal tidak bocor |
 | TC-AUD-01 | Audit perubahan status | Ubah status tiket | Log aktor, waktu, dan perubahan tersimpan |
 
+### Notifikasi dan Audit Aktivitas (Tahap 14)
+
+Sumber tes: `tests/notifications.rs` (7 tes), `tests/activity_logs.rs` (3 tes), serta pemeriksaan kegagalan penyimpanan lampiran pada `tests/ticket_attachments.rs`.
+
+Hasil verifikasi 8 Desember 2026: **Pass** — 10 tes tahap 14 dan seluruh 80 tes aplikasi lulus secara serial. Format Rust, Clippy tanpa warning, typecheck, lint/format frontend, dan build produksi lulus. Migrasi `2026_12_08_000009_create_notifications_table` sudah diterapkan pada database lokal; seluruh migrasi berstatus ran. Pemeriksaan visual langsung di browser belum dilakukan.
+
+Notifikasi tersimpan dalam transaksi tiket pada pembuatan, penugasan, perubahan status, balasan publik, dan catatan internal. Pengguna nonaktif dan aktor tindakan tidak menjadi penerima. Pembuatan tiket memberi tahu staf antrean aktif; perubahan selanjutnya memberi tahu pelapor, petugas penanggung jawab yang masih berwenang, dan Supervisor. Penerima dengan beberapa role tidak diduplikasi. Catatan internal hanya memberi tahu Supervisor/petugas berwenang dan selalu mengecualikan pelapor meskipun pelapor juga memiliki role internal. Isi pesan dan lampiran tidak disalin ke notifikasi.
+
+`GET /notifications` menyediakan pagination 20 baris dan filter `unread=true`; `PUT /notifications/{notification}` menandai satu notifikasi milik sendiri sebagai dibaca secara idempoten. Daftar, total, badge belum dibaca, dan endpoint tandai dibaca memeriksa ulang izin tiket/internal saat ini. Notifikasi yang izinnya dicabut disembunyikan sebelum count/pagination; akses langsung ditolak 404. Navigasi menampilkan jumlah belum dibaca yang diperbarui pada respons Inertia berikutnya.
+
+`GET /activity-logs` hanya dapat diakses Administrator aktif. Halaman bersifat baca saja, menampilkan aktor/waktu WIB/objek/rincian perubahan dengan pagination 20 baris serta filter aksi, jenis objek, ID objek, dan ID aktor. Akun aktor tidak diserialisasi penuh; props hanya memuat nama dan ID. Audit tiket berisi metadata peristiwa, bukan isi catatan internal. Tidak ada endpoint untuk mengubah atau menghapus audit.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-NOT-01 | Buat tiket dengan staf aktif/nonaktif dan multi-role | Staf antrean aktif mendapat tepat satu notifikasi; aktor, akun nonaktif, dan pengguna tidak terkait tidak menerima |
+| TC-NOT-02 | Penugasan dan perubahan status | Pelapor/petugas/Supervisor yang relevan diberi tahu; aktor dikecualikan |
+| TC-NOT-03 | Balasan publik dan catatan internal | Penerima sesuai izin; pelapor multi-role tidak mendapat notifikasi internal; body pesan tidak tersalin |
+| TC-NOT-04 | Role atau penugasan dicabut | Daftar, pagination, total, badge, dan tandai dibaca mematuhi izin terbaru |
+| TC-NOT-05 | Pengguna lain atau guest menandai notifikasi | Guest dialihkan ke login; pengguna lain mendapat 404; pemilik dapat menandai ulang tanpa mengubah read_at |
+| TC-NOT-06 | Lebih dari 20 notifikasi pada waktu sama | Pagination stabil menurut waktu/ID menurun; filter belum dibaca tetap berlaku |
+| TC-NOT-07 | Validasi/transisi tiket atau penyimpanan lampiran gagal | Tidak ada notifikasi dari perubahan yang gagal |
+| TC-AUD-02 | Role non-Administrator atau akun nonaktif mengakses audit | Server menolak akses dan menu tidak diberikan kepada role non-Administrator |
+| TC-AUD-03 | Filter gabungan aksi/jenis objek/ID objek/aktor | Hanya log cocok yang tampil beserta rincian perubahan; password/email aktor tidak ada pada props |
+| TC-AUD-04 | Pagination, aktor sistem, dan percobaan perubahan log | Urutan stabil; aktor null ditampilkan aman; log tidak dapat dihapus/ditambah melalui halaman audit |
+
 ## 7. Pengujian Nonfungsional
 - **SEC-01:** Uji akses langsung ke resource tanpa izin.
 - **SEC-02:** Uji input HTML/script untuk memastikan output di-escape.
@@ -265,7 +290,7 @@ Filter `start_date` dan `end_date` menggunakan tanggal pembuatan tiket/pencatata
 
 ## 11. Rencana Tahap MVP
 
-Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor persyaratan resmi. Tahap 1–13 sudah diimplementasikan; tersisa tahap 14–15.
+Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor persyaratan resmi. Tahap 1–14 sudah diimplementasikan; tersisa tahap 15.
 
 | Tahap | Cakupan | Acuan |
 |---|---|---|
@@ -273,7 +298,7 @@ Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor 
 | 11 (selesai) | Data aset, pencarian/filter, perubahan kondisi, dan arsip | PRD 5.2; FR-AST-01/02/03/06 |
 | 12 (selesai) | Penanggung jawab, histori penempatan/kondisi, dan relasi aset–tiket | PRD 5.2; FR-AST-04/05 |
 | 13 (selesai) | Dashboard sesuai role, ringkasan tiket/aset, laporan dan filter periode | PRD 5.3; FR-RPT-01 s.d. 04 |
-| 14 | Notifikasi dalam aplikasi dan penelusuran audit aktivitas | PRD 5.1/7; FR-NOT-01/02; FR-AUD-01 |
+| 14 (selesai) | Notifikasi dalam aplikasi dan penelusuran audit aktivitas | PRD 5.1/7; FR-NOT-01/02; FR-AUD-01 |
 | 15 | UAT, pemeriksaan akses/responsif/kinerja, backup/pemulihan, kesiapan rilis, serta pemulihan password jika kanal email dikonfigurasi | PRD 7; SRS 4.1/6/8/9/10 |
 
 Ekspor laporan, integrasi email notifikasi, SLA kompleks, dan fitur di luar MVP tidak dihitung dalam tahap MVP yang tersisa.

@@ -9,6 +9,8 @@ export default function AppLayout({ title, children }: { title: string; children
         can_manage_asset_masters,
         can_view_assets,
         status,
+        unread_notifications,
+        can_view_activity_logs,
     } = usePage<{
         can_manage_users: boolean;
         can_manage_ticket_categories: boolean;
@@ -16,6 +18,8 @@ export default function AppLayout({ title, children }: { title: string; children
         can_manage_asset_masters: boolean;
         can_view_assets: boolean;
         status?: string;
+        unread_notifications: number;
+        can_view_activity_logs: boolean;
     }>().props;
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -31,6 +35,8 @@ export default function AppLayout({ title, children }: { title: string; children
                     </Link>
                     <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-5 text-sm font-medium">
                         <Link href="/dashboard">Dashboard &amp; Laporan</Link>
+                        <Link href="/notifications">Notifikasi ({unread_notifications.toLocaleString('id-ID')})</Link>
+                        {can_view_activity_logs && <Link href="/activity-logs">Audit Aktivitas</Link>}
                         <Link href="/tickets">Tiket Saya</Link>
                         <Link href="/tickets/create">Buat Tiket</Link>
                         {can_view_ticket_queue && <Link href="/tickets/queue">Antrean Tiket</Link>}

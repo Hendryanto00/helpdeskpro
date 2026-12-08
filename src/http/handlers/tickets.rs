@@ -7,7 +7,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde::{Deserialize, Serialize};
 
-use crate::actions::ticket_attachments;
+use crate::actions::{ticket_attachments, ticket_notifications};
 
 use crate::models::{
     Asset, AssetAssignment, AssetStatus, AttachmentSummary, CommentVisibility, Ticket, TicketAssignmentHistory,
@@ -169,6 +169,14 @@ pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreTicket>)
             VALUES ({actor_id}, 'ticket.created', 'ticket', {subject_id}, {properties}, {now})"
         )
         .insert()
+        .await?;
+        ticket_notifications::record(
+            &ticket,
+            actor.id,
+            "ticket.created",
+            "Tiket baru masuk ke antrean bantuan TI.",
+            false,
+        )
         .await?;
         Ok(ticket)
     })

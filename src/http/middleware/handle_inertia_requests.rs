@@ -25,7 +25,18 @@ impl inertia::Middleware for HandleInertiaRequests {
         } else {
             false
         };
+        let unread_notifications = if let Some(user) = &user {
+            crate::models::Notification::visible_to(user)
+                .await?
+                .filter(laravel::db::col("notifications.read_at").is_null())
+                .count()
+                .await?
+        } else {
+            0
+        };
         Ok(props! {
+            unread_notifications,
+            can_view_activity_logs => can_manage_users,
             can_manage_users,
             can_manage_ticket_categories => can_manage_users,
             can_view_ticket_queue,

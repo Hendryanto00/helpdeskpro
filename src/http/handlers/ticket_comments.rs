@@ -4,7 +4,7 @@ use laravel::http::UploadedFile;
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::actions::ticket_attachments;
+use crate::actions::{ticket_attachments, ticket_notifications};
 use crate::http::handlers::tickets;
 use crate::models::{CommentVisibility, Ticket, TicketComment, TicketPolicy, User};
 
@@ -66,6 +66,23 @@ pub async fn store(
             VALUES ({actor_id}, 'ticket.comment_created', 'ticket', {ticket_id}, {properties}, {now})"
         )
         .insert()
+        .await?;
+        let internal = visibility == CommentVisibility::Internal;
+        ticket_notifications::record(
+            &ticket,
+            actor.id,
+            if internal {
+                "ticket.internal_note"
+            } else {
+                "ticket.public_reply"
+            },
+            if internal {
+                "Catatan internal baru ditambahkan pada tiket."
+            } else {
+                "Balasan publik baru ditambahkan pada tiket."
+            },
+            internal,
+        )
         .await?;
         Ok(())
     })

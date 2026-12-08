@@ -109,6 +109,14 @@ Implementasi menyimpan tanggal efektif sebagai awal hari UTC, membatasi tanggal 
 4. Pengguna menerapkan filter periode/kategori/status.
 5. Sistem menampilkan data agregat sesuai izin.
 
+### 8.1 Notifikasi dan Audit (Tahap 14)
+
+Peristiwa pembuatan, penugasan, status, dan percakapan tiket menyimpan notifikasi dalam transaksi yang sama. Aktor tidak menerima notifikasi untuk tindakannya sendiri. Tiket baru memberi tahu staf antrean; perkembangan tiket memberi tahu pelapor, petugas yang berwenang, serta Supervisor. Catatan internal mengecualikan pelapor meskipun memiliki role internal, dan hanya memberi tahu staf internal berwenang tanpa menyalin isi pesan.
+
+Pengguna membuka menu Notifikasi, menyaring belum dibaca, membuka tiket, atau menandai notifikasi sudah dibaca. Badge dan daftar memeriksa ulang izin terbaru, sehingga perubahan role/penugasan tidak meninggalkan notifikasi yang membocorkan tiket. Menandai ulang tidak mengubah waktu baca pertama.
+
+Administrator aktif dapat membuka Audit Aktivitas untuk menelusuri aksi, aktor, jenis/ID objek, waktu WIB, dan rincian perubahan. Daftar dapat difilter dan dipaginasi. Halaman tidak menyediakan perubahan/penghapusan log.
+
 ## 9. Status Tiket dan Transisi
 | Status asal | Status tujuan | Aktor yang diizinkan | Catatan |
 |---|---|---|---|

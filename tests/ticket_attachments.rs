@@ -275,6 +275,7 @@ async fn storage_failure_rolls_back_comment_and_metadata(app: Application) -> la
     app.assert_database_count("ticket_comments", 0).await;
     app.assert_database_count("ticket_attachments", 0).await;
     app.assert_database_count("activity_logs", 0).await;
+    app.assert_database_count("notifications", 0).await;
     disk.assert_contents(&blocked_directory, "not a directory").await;
     Ok(())
 }

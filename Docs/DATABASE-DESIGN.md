@@ -123,8 +123,12 @@ Implementasi tahap 12 mengunci baris aset dalam transaksi ketika menetapkan, men
 ### notifications
 `id` PK, `user_id` FK, `type`, `title`, `body`, `read_at` DATETIME nullable, `data` JSON nullable, timestamps.
 
+Implementasi tahap 14 menggunakan tabel aplikasi `notifications`: `id`, `user_id` dan `ticket_id` FK dengan cascade delete, `kind` maksimal 50 karakter, `title` maksimal 200, `body` maksimal 500, `is_internal` default false, `read_at` nullable, dan `created_at`. Indeks gabungan `(user_id, read_at, created_at)`. `kind` menggantikan nama konseptual `type`; data tautan memakai `ticket_id` terstruktur, tanpa JSON atau updated_at yang tidak diperlukan. Isi notifikasi generik, tidak menyimpan isi pesan/catatan internal. Izin tiket diperiksa ulang ketika dibaca/ditampilkan. Penyimpanan ini dikelola aplikasi karena framework versi terpasang belum menyediakan kanal database bawaan; tidak memerlukan queue/email.
+
 ### activity_logs
 `id` PK, `user_id` FK nullable, `action`, `subject_type`, `subject_id`, `properties` JSON nullable, `ip_address` nullable, `user_agent` nullable, `created_at`.
+
+Implementasi tahap 14 menyediakan penelusuran `activity_logs` hanya bagi Administrator aktif melalui `/activity-logs`. Halaman baca saja dengan filter aksi/jenis objek/ID objek/ID aktor dan pagination stabil. Model `ActivityLog` memakai tabel audit yang sudah ada; tidak mengubah atau menghapus histori lama.
 
 ## 3. Relasi
 - User memiliki banyak tiket sebagai requester.
