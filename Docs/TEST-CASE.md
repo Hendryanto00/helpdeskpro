@@ -201,6 +201,25 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 2 tes assignment, 8 tes tiket, da
 | TC-TKT-ASSET-02 | Requester memilih aset pengguna lain, aset tanpa penanggung jawab, atau aset arsip | Validasi gagal; tiket tidak tersimpan |
 | TC-TKT-ASSET-03 | Staf internal membuat tiket dengan aset nonarsip | Aset dapat dipilih dan ditautkan; aset arsip tetap ditolak |
 
+### Dashboard dan Laporan (Tahap 13)
+
+Sumber tes: `tests/dashboard.rs` (6 tes fitur).
+
+Hasil verifikasi 8 Desember 2026: **Pass** — 6 tes dashboard dan seluruh 70 tes aplikasi lulus secara serial. `cargo fmt --check`, Clippy tanpa warning, typecheck, lint/format frontend, dan build produksi lulus. Pemeriksaan visual langsung di browser belum dilakukan.
+
+Dashboard dan laporan tersedia pada `/dashboard`, dengan agregasi di database dan daftar maksimal 5 tiket terbaru serta 5 tiket High/Urgent yang belum Resolved/Closed. Ringkasan tiket dikelompokkan menurut status/prioritas; aset menurut status/kondisi/kategori, termasuk aset arsip. Requester, Administrator, dan Asset Manager hanya melihat tiket sendiri; Supervisor melihat seluruh tiket; IT Support melihat gabungan tiket sendiri, tiket Open, dan tiket yang ditugaskan kepadanya. Ringkasan aset hanya dikirim kepada pengguna yang lolos `AssetPolicy::view_any`. Akun dengan beberapa role mengikuti gabungan kewenangan yang berlaku.
+
+Filter `start_date` dan `end_date` menggunakan tanggal pembuatan tiket/pencatatan aset (`created_at`) dalam Asia/Jakarta; tanggal akhir inklusif. Batas dapat diisi salah satu atau dikosongkan keduanya. Agregat dan daftar memakai cakupan izin/periode yang sama. Status/kondisi adalah nilai saat ini, bukan rekonstruksi historis pada akhir periode. Tanggal tidak valid atau rentang terbalik ditolak dengan pesan validasi. Ekspor laporan di luar tahap ini.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-RPT-01 | Requester membuka dashboard | Agregat dan daftar hanya memuat tiket sendiri; tidak menerima data aset atau isi/deskripsi privat tiket |
+| TC-RPT-02 | IT Support/Supervisor membuka dashboard | Cakupan sesuai izin detail tiket; total dan distribusi akurat; tiket selesai tidak masuk daftar perhatian |
+| TC-RPT-03 | Filter periode dan batas hari WIB | Tanggal akhir inklusif; kedua batas, satu batas, seluruh periode, dan periode kosong konsisten untuk tiket/aset |
+| TC-RPT-04 | Administrator/Asset Manager/staf internal melihat aset | Total dan pengelompokan status/kondisi/kategori akurat, termasuk arsip; akses aset tidak memperluas izin tiket |
+| TC-RPT-05 | Lebih dari lima tiket pada waktu yang sama | Daftar dibatasi lima; pengurutan created_at lalu ID menurun stabil |
+| TC-RPT-06 | Tanggal rusak, tanggal mustahil, atau rentang terbalik | Validasi gagal pada field terkait; filter salah tidak diabaikan diam-diam |
+
 ## 6. Test Case — Dashboard, Notifikasi, dan Audit
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
@@ -246,15 +265,15 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 2 tes assignment, 8 tes tiket, da
 
 ## 11. Rencana Tahap MVP
 
-Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor persyaratan resmi. Tahap 10 sudah diimplementasikan; setelah tahap 10 tersisa 5 tahap (11–15):
+Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor persyaratan resmi. Tahap 1–13 sudah diimplementasikan; tersisa tahap 14–15.
 
 | Tahap | Cakupan | Acuan |
 |---|---|---|
 | 10 (selesai) | Master kategori aset dan lokasi | PRD 5.2; FR-AST-03 |
-| 11 | Data aset, pencarian/filter, perubahan kondisi, dan arsip | PRD 5.2; FR-AST-01/02/03/06 |
-| 12 | Penanggung jawab, histori penempatan/kondisi, dan relasi aset–tiket | PRD 5.2; FR-AST-04/05 |
-| 13 | Dashboard sesuai role, ringkasan tiket/aset, laporan dan filter periode | PRD 5.3; FR-RPT-01 s.d. 04 |
+| 11 (selesai) | Data aset, pencarian/filter, perubahan kondisi, dan arsip | PRD 5.2; FR-AST-01/02/03/06 |
+| 12 (selesai) | Penanggung jawab, histori penempatan/kondisi, dan relasi aset–tiket | PRD 5.2; FR-AST-04/05 |
+| 13 (selesai) | Dashboard sesuai role, ringkasan tiket/aset, laporan dan filter periode | PRD 5.3; FR-RPT-01 s.d. 04 |
 | 14 | Notifikasi dalam aplikasi dan penelusuran audit aktivitas | PRD 5.1/7; FR-NOT-01/02; FR-AUD-01 |
 | 15 | UAT, pemeriksaan akses/responsif/kinerja, backup/pemulihan, kesiapan rilis, serta pemulihan password jika kanal email dikonfigurasi | PRD 7; SRS 4.1/6/8/9/10 |
 
-Ekspor laporan, integrasi email notifikasi, SLA kompleks, dan fitur di luar MVP tidak dihitung dalam 5 tahap yang tersisa.
+Ekspor laporan, integrasi email notifikasi, SLA kompleks, dan fitur di luar MVP tidak dihitung dalam tahap MVP yang tersisa.

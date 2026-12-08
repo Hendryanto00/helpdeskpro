@@ -30,7 +30,7 @@ export default function AppLayout({ title, children }: { title: string; children
                         />
                     </Link>
                     <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-5 text-sm font-medium">
-                        <Link href="/dashboard">Beranda</Link>
+                        <Link href="/dashboard">Dashboard &amp; Laporan</Link>
                         <Link href="/tickets">Tiket Saya</Link>
                         <Link href="/tickets/create">Buat Tiket</Link>
                         {can_view_ticket_queue && <Link href="/tickets/queue">Antrean Tiket</Link>}
