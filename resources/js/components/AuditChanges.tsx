@@ -207,13 +207,13 @@ export default function AuditChanges({
                     <dt className="text-sm font-medium text-slate-700">
                       {change.label}
                     </dt>
-                    <dd className="min-w-0 whitespace-pre-wrap break-words text-sm text-slate-500">
+                    <dd className="min-w-0 whitespace-pre-wrap warp-break-words text-sm text-slate-500">
                       <span className="mb-1 block text-xs font-medium text-slate-400 sm:hidden">
                         Sebelum
                       </span>
                       {change.before}
                     </dd>
-                    <dd className="min-w-0 whitespace-pre-wrap break-words text-sm text-slate-900">
+                    <dd className="min-w-0 whitespace-pre-wrap warp-break-words text-sm text-slate-900">
                       <span className="mb-1 block text-xs font-medium text-slate-400 sm:hidden">
                         Sesudah
                       </span>
@@ -238,7 +238,7 @@ export default function AuditChanges({
               className="grid gap-1 py-3 text-sm sm:grid-cols-[1fr_2fr] sm:gap-4"
             >
               <dt className="font-medium text-slate-600">{detail.label}</dt>
-              <dd className="min-w-0 whitespace-pre-wrap break-words text-slate-900">
+              <dd className="min-w-0 whitespace-pre-wrap warp-break-words text-slate-900">
                 {detail.value}
               </dd>
             </div>
