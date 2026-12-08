@@ -94,6 +94,21 @@ pub struct TicketAssignmentHistory {
 
 pub struct TicketPolicy;
 
+impl Ticket {
+    pub async fn work_transitions(&self, user: &User) -> laravel::Result<Vec<TicketStatus>> {
+        if !user.is_active {
+            return Ok(Vec::new());
+        }
+        let is_assignee = self.assignee_id == Some(user.id) && user.is_it_support().await?;
+        Ok(match self.status {
+            TicketStatus::Assigned if is_assignee || user.is_supervisor().await? => vec![TicketStatus::InProgress],
+            TicketStatus::InProgress if is_assignee => vec![TicketStatus::Pending, TicketStatus::Resolved],
+            TicketStatus::Pending if is_assignee => vec![TicketStatus::InProgress],
+            _ => Vec::new(),
+        })
+    }
+}
+
 #[policy]
 impl TicketPolicy {
     pub fn create(user: &User) -> bool {
@@ -126,5 +141,10 @@ impl TicketPolicy {
 
     pub async fn claim(user: &User) -> laravel::Result<bool> {
         Ok(user.is_active && user.is_it_support().await?)
+    }
+
+    pub async fn work(user: &User, ticket: &Ticket) -> laravel::Result<bool> {
+        Ok(user.is_active
+            && (user.is_supervisor().await? || (ticket.assignee_id == Some(user.id) && user.is_it_support().await?)))
     }
 }

@@ -95,6 +95,20 @@ Hasil verifikasi terakhir: **Pass** — 3 tes lulus; regresi kategori dan tiket 
 | TC-TKT-QUEUE-06 | Supervisor mencoba mengambil tiket langsung | Ditolak; tindakan claim hanya untuk IT Support |
 | TC-TKT-QUEUE-07 | IT Support membuka tiket Assigned milik petugas lain | Akses ditolak dengan 404 |
 
+### Penanganan Tiket (Tahap 6)
+
+Sumber tes: `tests/ticket_statuses.rs`.
+Hasil verifikasi 8 Desember 2026: **Pass** — 4 tes tahap 6 dan seluruh 31 tes aplikasi lulus. Pemeriksaan TypeScript, lint/format frontend, build produksi, Clippy, dan format Rust lulus. Pemeriksaan visual browser belum dilakukan.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-TKT-WORK-01 | Petugas menjalankan Assigned → In Progress → Pending → In Progress → Resolved | Status, aktor, catatan, dan audit tersimpan; resolved_at terisi; solusi terlihat oleh pelapor |
+| TC-TKT-WORK-02 | Supervisor memulai Assigned | Diizinkan; menunda/menyelesaikan tiket petugas lain ditolak |
+| TC-TKT-WORK-03 | Guest, pelapor, admin, petugas lain, atau akun nonaktif mengirim perubahan | Akses ditolak tanpa perubahan data |
+| TC-TKT-WORK-04 | Transisi ilegal atau status form kedaluwarsa | Validasi status gagal; tidak ada histori/audit parsial |
+| TC-TKT-WORK-05 | Alasan Pending/solusi kosong atau catatan melebihi batas | Validasi note gagal; status dan timestamp tidak berubah |
+| TC-TKT-WORK-06 | Tiket selesai ditangani | Tetap terlihat di daftar penugasan sesuai cakupan petugas |
+
 ## 5. Test Case — Aset
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |

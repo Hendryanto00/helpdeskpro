@@ -165,6 +165,7 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
         .order_by(TicketAssignmentHistory::id)
         .get()
         .await?;
+    let transitions = ticket.work_transitions(&actor).await?;
     let back_url = if actor.can_view_ticket_queue().await? {
         "/tickets/queue"
     } else {
@@ -178,7 +179,7 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
     Ok(inertia::render(
         "tickets/Show",
         props! {
-            ticket, category, histories, assignment_histories,
+            ticket, category, histories, assignment_histories, transitions,
             requester_name => requester.name,
             assignee_name => assignee.map(|user| user.name),
             back_url, back_label

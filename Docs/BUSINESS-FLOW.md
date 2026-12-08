@@ -43,9 +43,11 @@ flowchart TD
 3. Sistem mengunci tiket dan memastikan status masih Open sebelum menyimpan penugasan.
 4. Sistem mencatat petugas, aktor, dan waktu pada histori penugasan serta mengubah status menjadi Assigned dalam satu transaksi.
 5. Petugas melihat tiket pada daftar Tiket Ditugaskan, lalu memulai pekerjaan dan mengubah status menjadi In Progress.
-6. Jika memerlukan informasi requester, petugas mengubah status menjadi Pending dan menambahkan balasan publik.
+6. Jika memerlukan informasi requester, petugas mengubah status menjadi Pending dan wajib mencatat alasan yang dapat dibaca pelapor pada riwayat status.
 7. Setelah informasi diterima, tiket dilanjutkan ke In Progress.
 8. Petugas mencatat tindakan dan solusi, kemudian mengubah status menjadi Resolved.
+
+Implementasi tahap 6: Supervisor dapat memulai Assigned → In Progress; petugas IT Support aktif yang ditugaskan dapat memulai, menunda, melanjutkan, dan menyelesaikan tiket. Alasan Pending dan solusi Resolved wajib diisi (maksimal 10.000 karakter); catatan mulai/lanjut opsional. Setiap perubahan mengunci tiket, memeriksa status asal dari form, lalu menyimpan status, histori, dan audit dalam satu transaksi. Resolved mengisi `resolved_at`. Daftar Tiket Ditugaskan mencakup Assigned, In Progress, Pending, dan Resolved dengan cakupan petugas tetap berlaku. Close dan Reopen belum termasuk tahap ini.
 
 ## 4. Alur Penutupan dan Pembukaan Kembali
 - Requester meninjau solusi.

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { PriorityBadge, StatusBadge, statusLabels, ticketDate } from '../../components/TicketMeta';
 import type { TicketCategoryOption, TicketStatus, TicketSummary } from '../../components/TicketMeta';
 import AppLayout from '../../layouts/AppLayout';
@@ -10,6 +10,7 @@ interface Props {
     assignee_name: string | null;
     back_url: string;
     back_label: string;
+    transitions: TicketStatus[];
     histories: {
         id: number;
         old_status: TicketStatus | null;
@@ -34,6 +35,7 @@ export default function Show({
     back_label,
     histories,
     assignment_histories,
+    transitions,
 }: Props) {
     return (
         <AppLayout title={`Tiket ${ticket.ticket_number}`}>
@@ -85,6 +87,76 @@ export default function Show({
                     </dl>
                 </section>
             </div>
+            {transitions.length > 0 && (
+                <section aria-labelledby="work-title" className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
+                    <h2 id="work-title" className="font-semibold">
+                        Penanganan tiket
+                    </h2>
+                    <p className="mt-2 text-sm text-slate-600">
+                        Alasan Pending dan solusi dapat dibaca pelapor pada riwayat status.
+                    </p>
+                    <div className="mt-4 grid gap-4 md:grid-cols-2">
+                        {transitions.map((status) => (
+                            <Form
+                                key={`${ticket.status}-${status}`}
+                                action={`/tickets/${ticket.id}/statuses`}
+                                method="post"
+                                className="flex flex-col gap-3 rounded-lg border border-slate-200 p-4"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <input type="hidden" name="expected_status" value={ticket.status} />
+                                        <input type="hidden" name="status" value={status} />
+                                        <label htmlFor={`note-${status}`} className="text-sm font-medium">
+                                            {status === 'pending'
+                                                ? 'Alasan Pending (wajib)'
+                                                : status === 'resolved'
+                                                  ? 'Solusi penyelesaian (wajib)'
+                                                  : 'Catatan (opsional)'}
+                                        </label>
+                                        <textarea
+                                            id={`note-${status}`}
+                                            name="note"
+                                            rows={4}
+                                            maxLength={10000}
+                                            required={status === 'pending' || status === 'resolved'}
+                                            aria-invalid={!!errors.note}
+                                            aria-describedby={errors.note ? `note-error-${status}` : undefined}
+                                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                                        />
+                                        {errors.note && (
+                                            <p
+                                                id={`note-error-${status}`}
+                                                role="alert"
+                                                className="text-sm text-red-600"
+                                            >
+                                                {errors.note}
+                                            </p>
+                                        )}
+                                        {errors.status && (
+                                            <p role="alert" className="text-sm text-red-600">
+                                                {errors.status}
+                                            </p>
+                                        )}
+                                        <button
+                                            disabled={processing}
+                                            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                                        >
+                                            {status === 'pending'
+                                                ? 'Tunda penanganan'
+                                                : status === 'resolved'
+                                                  ? 'Selesaikan tiket'
+                                                  : ticket.status === 'pending'
+                                                    ? 'Lanjutkan penanganan'
+                                                    : 'Mulai penanganan'}
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
+                        ))}
+                    </div>
+                </section>
+            )}
             <section aria-labelledby="history-title" className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
                 <h2 id="history-title" className="font-semibold">
                     Riwayat status

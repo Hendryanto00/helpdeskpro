@@ -6,11 +6,14 @@ use crate::models::{Ticket, TicketPolicy, TicketStatus, User};
 
 pub async fn index(actor: Authenticated<User>) -> laravel::Result<Page> {
     actor.authorize(TicketPolicy::work_queue, ()).await?;
-    let mut query = Ticket::query().filter(Ticket::status.eq(TicketStatus::Assigned)).with((
-        Ticket::category,
-        Ticket::requester,
-        Ticket::assignee,
-    ));
+    let mut query = Ticket::query()
+        .filter(
+            Ticket::status.eq(TicketStatus::Assigned)
+                | Ticket::status.eq(TicketStatus::InProgress)
+                | Ticket::status.eq(TicketStatus::Pending)
+                | Ticket::status.eq(TicketStatus::Resolved),
+        )
+        .with((Ticket::category, Ticket::requester, Ticket::assignee));
     if !actor.is_supervisor().await? {
         query = query.filter(Ticket::assignee_id.eq(Some(actor.id)));
     }
