@@ -92,7 +92,7 @@ export default function Index({ categories, search, is_active }: Props) {
                             <tr key={category.id}>
                                 <td className="min-w-56 px-5 py-4">
                                     <p className="font-medium">{category.name}</p>
-                                    <p className="mt-1 max-w-2xl whitespace-pre-wrap break-words text-slate-500">
+                                    <p className="mt-1 max-w-2xl whitespace-pre-wrap wrap-break-words text-slate-500">
                                         {category.description || 'Belum ada deskripsi.'}
                                     </p>
                                 </td>
