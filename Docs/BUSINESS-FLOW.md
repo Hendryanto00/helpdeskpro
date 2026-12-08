@@ -69,6 +69,8 @@ Implementasi tahap 7:
 
 Implementasi tahap 8: balasan publik dapat dikirim pengguna aktif yang boleh melihat tiket. Catatan internal dapat ditulis/dibaca Supervisor atau IT Support yang berwenang melihat tiket, selama bukan pelapor tiket tersebut. Form publik dan internal dibedakan dengan label serta penjelasan pembacanya. Percakapan menampilkan nama pengirim, waktu WIB, jenis pesan, dan pagination; catatan internal disaring di server sebelum menghitung jumlah pesan. Penambahan pesan tidak otomatis mengubah status tiket.
 
+Implementasi tahap 9: pengguna dapat memilih hingga 3 lampiran PNG/JPG/PDF (maksimal 5 MB per file) saat membuat tiket atau mengirim balasan/catatan internal. Semua file divalidasi server sebelum penyimpanan; file terlarang atau terlalu besar membatalkan seluruh pengiriman. Lampiran awal tampil pada deskripsi tiket, sedangkan lampiran pesan tampil bersama pesannya. Unduhan melalui route terautentikasi `/ticket-attachments/{ticket_attachment}`; lampiran internal tidak dapat diunduh oleh pelapor meskipun ID-nya diketahui. Lampiran tidak mengubah status tiket secara otomatis.
+
 ## 6. Alur Manajemen Aset
 
 ```mermaid

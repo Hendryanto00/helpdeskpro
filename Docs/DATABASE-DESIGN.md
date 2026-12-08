@@ -66,6 +66,10 @@ Implementasi tahap 8 menggunakan enum `public`/`internal`, body wajib maksimal 1
 ### ticket_attachments
 `id` PK, `ticket_id` FK, `comment_id` FK nullable, `uploaded_by` FK users, `original_name`, `storage_path`, `mime_type`, `size_bytes`, timestamps.
 
+Implementasi tahap 9 menerima maksimal 3 lampiran per form pembuatan tiket atau balasan, masing-masing maksimal 5 MiB (5.120 KiB). Tipe yang diterima PNG/JPEG/PDF berdasarkan isi file, dengan allowlist ekstensi png/jpg/jpeg/pdf. File disimpan bernama acak pada disk privat `ticket_attachments`, tanpa HTTP mount. Nama asli dibersihkan dari komponen direktori dan karakter kontrol, dibatasi 180 karakter, serta hanya dipakai sebagai label unduhan. Lokasi penyimpanan tidak masuk props.
+
+`comment_id=null` berarti lampiran awal tiket; lampiran balasan mengikuti visibility catatannya. Otorisasi unduhan selalu memeriksa tiket dan, untuk catatan internal, izin internal; metadata juga hanya muncul bersama pesan yang dapat dibaca. Unduhan memakai Content-Disposition attachment, MIME hasil deteksi, Cache-Control private/no-store, dan nosniff. Penyimpanan metadata berjalan dalam transaksi tiket/balasan; file yang sudah tersimpan dibersihkan bila transaksi gagal. Isi lampiran tidak masuk audit log. File tidak dihapus otomatis ketika tiket ditutup.
+
 ### ticket_status_histories
 `id` PK, `ticket_id` FK, `changed_by` FK users nullable, `old_status`, `new_status`, `note` TEXT nullable, `created_at`.
 

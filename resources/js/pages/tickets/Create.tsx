@@ -1,4 +1,5 @@
 import { Form, Link, usePage } from '@inertiajs/react';
+import { AttachmentInput } from '../../components/TicketAttachments';
 import { priorityLabels } from '../../components/TicketMeta';
 import type { TicketCategoryOption, TicketPriority } from '../../components/TicketMeta';
 import AppLayout from '../../layouts/AppLayout';
@@ -41,6 +42,7 @@ export default function Create({ categories, priorities }: Props) {
                 <Form
                     action="/tickets"
                     method="post"
+                    encType="multipart/form-data"
                     className="mt-6 max-w-2xl rounded-xl border border-slate-200 bg-white p-6"
                 >
                     {({ errors, processing }) => (
@@ -147,6 +149,7 @@ export default function Create({ categories, priorities }: Props) {
                                     </p>
                                 )}
                             </div>
+                            <AttachmentInput id="ticket-attachments" errors={errors} />
                             <div className="flex items-center gap-4 border-t border-slate-100 pt-5">
                                 <button
                                     type="submit"

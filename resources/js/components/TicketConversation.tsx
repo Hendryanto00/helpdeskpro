@@ -1,5 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { ticketDate } from './TicketMeta';
+import { AttachmentInput, AttachmentList } from './TicketAttachments';
+import type { TicketAttachment } from './TicketAttachments';
 
 interface Comment {
     id: number;
@@ -7,6 +9,7 @@ interface Comment {
     visibility: 'public' | 'internal';
     author_name: string;
     created_at: string;
+    attachments: TicketAttachment[];
 }
 
 export interface ConversationProps {
@@ -32,6 +35,7 @@ export default function TicketConversation({ ticketId, canUseInternalNotes, comm
                         key={visibility}
                         action={`/tickets/${ticketId}/comments`}
                         method="post"
+                        encType="multipart/form-data"
                         resetOnSuccess
                         className={`flex flex-col gap-3 rounded-lg border p-4 ${visibility === 'internal' ? 'border-amber-300 bg-amber-50' : 'border-slate-200'}`}
                     >
@@ -66,6 +70,7 @@ export default function TicketConversation({ ticketId, canUseInternalNotes, comm
                                         {errors.visibility}
                                     </p>
                                 )}
+                                <AttachmentInput id={`comment-attachments-${visibility}`} errors={errors} />
                                 <button
                                     disabled={processing}
                                     className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
@@ -96,6 +101,7 @@ export default function TicketConversation({ ticketId, canUseInternalNotes, comm
                         <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
                             {comment.body}
                         </p>
+                        <AttachmentList attachments={comment.attachments} />
                     </li>
                 ))}
             </ol>

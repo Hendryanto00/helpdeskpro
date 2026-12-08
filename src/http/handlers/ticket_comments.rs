@@ -1,8 +1,10 @@
 use laravel::auth::Authenticated;
 use laravel::db;
+use laravel::http::UploadedFile;
 use laravel::model::create;
 use laravel::prelude::*;
 
+use crate::actions::ticket_attachments;
 use crate::http::handlers::tickets;
 use crate::models::{CommentVisibility, Ticket, TicketComment, TicketPolicy, User};
 
@@ -12,6 +14,15 @@ pub struct StoreComment {
     #[validate(required, max_length(10000))]
     body: String,
     visibility: CommentVisibility,
+    #[fill(skip)]
+    #[serde(default)]
+    #[validate(
+        max_items(3),
+        mimes("png", "jpg", "pdf"),
+        extensions("png", "jpg", "jpeg", "pdf"),
+        max_kilobytes(5120)
+    )]
+    attachments: Vec<UploadedFile>,
 }
 
 pub async fn store(
@@ -19,7 +30,8 @@ pub async fn store(
     ticket: Ticket,
     Valid(input): Valid<StoreComment>,
 ) -> laravel::Result<Redirect> {
-    db::transaction(async |_| {
+    let mut stored_paths = Vec::new();
+    let result = db::transaction(async |_| {
         let ticket = Ticket::query()
             .filter(Ticket::id.eq(ticket.id))
             .lock_for_update()
@@ -34,8 +46,16 @@ pub async fn store(
         let comment = create!(TicketComment {
             ticket_id: ticket.id,
             user_id: actor.id,
-            ..input
+            ..&input
         })
+        .await?;
+        ticket_attachments::store(
+            &input.attachments,
+            ticket.id,
+            Some(comment.id),
+            actor.id,
+            &mut stored_paths,
+        )
         .await?;
         let actor_id = actor.id;
         let ticket_id = ticket.id;
@@ -49,6 +69,10 @@ pub async fn store(
         .await?;
         Ok(())
     })
-    .await?;
+    .await;
+    if result.is_err() {
+        ticket_attachments::remove_files(&stored_paths).await;
+    }
+    result?;
     Ok(redirect!(tickets::show, &ticket).with("status", "Pesan berhasil ditambahkan."))
 }

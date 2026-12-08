@@ -3,8 +3,8 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    assigned_tickets, dashboard, sessions, ticket_assignments, ticket_categories, ticket_claims, ticket_comments,
-    ticket_queue, ticket_statuses, tickets, users,
+    assigned_tickets, dashboard, sessions, ticket_assignments, ticket_attachments, ticket_categories, ticket_claims,
+    ticket_comments, ticket_queue, ticket_statuses, tickets, users,
 };
 
 pub fn routes(route: &mut Router) {
@@ -28,6 +28,7 @@ pub fn routes(route: &mut Router) {
         route.post("/tickets/{ticket}/statuses", ticket_statuses::store);
         route.post("/tickets/{ticket}/comments", ticket_comments::store);
         route.get("/tickets/{ticket}", tickets::show);
+        route.get("/ticket-attachments/{ticket_attachment}", ticket_attachments::show);
         route.get("/users", users::index);
         route.get("/users/create", users::create);
         route.post("/users", users::store);

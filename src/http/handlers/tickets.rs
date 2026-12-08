@@ -1,14 +1,17 @@
 use laravel::auth::Authenticated;
 use laravel::db;
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde::{Deserialize, Serialize};
 
+use crate::actions::ticket_attachments;
+
 use crate::models::{
-    CommentVisibility, Ticket, TicketAssignmentHistory, TicketCategory, TicketComment, TicketPolicy, TicketPriority,
-    TicketStatus, TicketStatusHistory, User,
+    AttachmentSummary, CommentVisibility, Ticket, TicketAssignmentHistory, TicketAttachment, TicketCategory,
+    TicketComment, TicketPolicy, TicketPriority, TicketStatus, TicketStatusHistory, User,
 };
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, Enum)]
@@ -42,6 +45,7 @@ struct CommentData {
     visibility: CommentVisibility,
     author_name: String,
     created_at: laravel::time::Timestamp,
+    attachments: Vec<AttachmentSummary>,
 }
 
 #[laravel::input(fills = Ticket)]
@@ -54,6 +58,15 @@ pub struct StoreTicket {
     #[validate(required, exists(TicketCategory::id, filter = TicketCategory::is_active.eq(true)))]
     category_id: u64,
     priority: TicketPriority,
+    #[fill(skip)]
+    #[serde(default)]
+    #[validate(
+        max_items(3),
+        mimes("png", "jpg", "pdf"),
+        extensions("png", "jpg", "jpeg", "pdf"),
+        max_kilobytes(5120)
+    )]
+    attachments: Vec<UploadedFile>,
 }
 
 pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -> laravel::Result<Page> {
@@ -106,7 +119,8 @@ pub async fn create(actor: Authenticated<User>) -> laravel::Result<Page> {
 }
 
 pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreTicket>) -> laravel::Result<Redirect> {
-    let ticket = db::transaction(async |_| {
+    let mut stored_paths = Vec::new();
+    let result = db::transaction(async |_| {
         let category = TicketCategory::query()
             .filter(TicketCategory::id.eq(input.category_id))
             .shared_lock()
@@ -119,9 +133,10 @@ pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreTicket>)
             ticket_number: format!("HD-{}", laravel::str::ulid()),
             requester_id: actor.id,
             status: TicketStatus::Open,
-            ..input
+            ..&input
         })
         .await?;
+        ticket_attachments::store(&input.attachments, ticket.id, None, actor.id, &mut stored_paths).await?;
         create!(TicketStatusHistory {
             ticket_id: ticket.id,
             changed_by: actor.id,
@@ -143,7 +158,11 @@ pub async fn store(actor: Authenticated<User>, Valid(input): Valid<StoreTicket>)
         .await?;
         Ok(ticket)
     })
-    .await?;
+    .await;
+    if result.is_err() {
+        ticket_attachments::remove_files(&stored_paths).await;
+    }
+    let ticket = result?;
 
     Ok(redirect!(show, &ticket).with("status", "Tiket berhasil dibuat."))
 }
@@ -181,7 +200,7 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
         comments = comments.filter(TicketComment::visibility.eq(CommentVisibility::Public));
     }
     let comments = comments
-        .with(TicketComment::user)
+        .with((TicketComment::user, TicketComment::attachments))
         .order_by(TicketComment::id.desc())
         .paginate(20)
         .await?
@@ -191,8 +210,23 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
             body: comment.body,
             visibility: comment.visibility,
             created_at: comment.created_at,
+            attachments: comment
+                .attachments
+                .iter()
+                .cloned()
+                .map(AttachmentSummary::from)
+                .collect(),
         })
         .with_query_string();
+    let attachments: Vec<AttachmentSummary> = TicketAttachment::query()
+        .filter(TicketAttachment::ticket_id.eq(ticket.id))
+        .filter(TicketAttachment::comment_id.is_null())
+        .order_by(TicketAttachment::id)
+        .get()
+        .await?
+        .into_iter()
+        .map(AttachmentSummary::from)
+        .collect();
     let back_url = if actor.can_view_ticket_queue().await? {
         "/tickets/queue"
     } else {
@@ -206,7 +240,7 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
     Ok(inertia::render(
         "tickets/Show",
         props! {
-            ticket, category, histories, assignment_histories, transitions, comments, can_use_internal_notes,
+            ticket, category, histories, assignment_histories, transitions, comments, attachments, can_use_internal_notes,
             requester_name => requester.name,
             assignee_name => assignee.map(|user| user.name),
             back_url, back_label

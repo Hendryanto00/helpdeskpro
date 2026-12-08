@@ -137,6 +137,20 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 5 tes percakapan dan seluruh 40 t
 | TC-TKT-MSG-05 | Isi kosong/>10.000 karakter atau visibility invalid | Validasi gagal tanpa perubahan data |
 | TC-TKT-MSG-06 | Lebih dari 20 pesan, termasuk internal | Pagination stabil terbaru dahulu; filter privasi berlaku sebelum count dan pagination |
 
+### Lampiran Tiket (Tahap 9)
+
+Sumber tes: `tests/ticket_attachments.rs`.
+Hasil verifikasi 8 Desember 2026: **Pass** — 6 tes lampiran dan seluruh 46 tes aplikasi lulus secara serial. TypeScript, lint/format frontend, build produksi, Clippy tanpa warning, dan format Rust lulus. Pemeriksaan visual browser belum dilakukan.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-TKT-FILE-01 | Buat tiket dengan PNG/PDF valid | File bernama acak tersimpan privat; tiket/pengunggah dari server; metadata tampil tanpa storage_path |
+| TC-TKT-FILE-02 | Lampiran balasan publik dan internal | Lampiran mengikuti visibility pesan; pelapor tidak menerima metadata atau unduhan internal, termasuk jika multi-role |
+| TC-TKT-FILE-03 | Nama/MIME palsu, SVG, ekstensi terlarang, atau ukuran >5 MB | Pengiriman seluruh form ditolak; tidak ada tiket/pesan/file/histori/audit parsial |
+| TC-TKT-FILE-04 | Lebih dari 3 file | Validasi jumlah gagal tanpa file atau metadata parsial |
+| TC-TKT-FILE-05 | Guest atau pengguna lain mengunduh; file fisik hilang | Login diwajibkan atau 404; tidak ada akses publik langsung |
+| TC-TKT-FILE-06 | Disk gagal menyimpan lampiran | Transaksi pesan dibatalkan tanpa metadata/audit parsial |
+
 ## 5. Test Case — Aset
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
@@ -193,3 +207,18 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 5 tes percakapan dan seluruh 40 t
 - Hak akses lintas role telah diuji.
 - Alur tiket dan histori aset konsisten.
 - Hasil pengujian dan bukti terdokumentasi.
+
+## 11. Rencana Tahap MVP Setelah Lampiran
+
+Pembagian implementasi berikut diturunkan dari PRD/SRS; nomor tahap bukan nomor persyaratan resmi. Setelah tahap 9, tersisa 6 tahap:
+
+| Tahap | Cakupan | Acuan |
+|---|---|---|
+| 10 | Master kategori aset dan lokasi | PRD 5.2; FR-AST-03 |
+| 11 | Data aset, pencarian/filter, perubahan kondisi, dan arsip | PRD 5.2; FR-AST-01/02/03/06 |
+| 12 | Penanggung jawab, histori penempatan/kondisi, dan relasi aset–tiket | PRD 5.2; FR-AST-04/05 |
+| 13 | Dashboard sesuai role, ringkasan tiket/aset, laporan dan filter periode | PRD 5.3; FR-RPT-01 s.d. 04 |
+| 14 | Notifikasi dalam aplikasi dan penelusuran audit aktivitas | PRD 5.1/7; FR-NOT-01/02; FR-AUD-01 |
+| 15 | UAT, pemeriksaan akses/responsif/kinerja, backup/pemulihan, kesiapan rilis, serta pemulihan password jika kanal email dikonfigurasi | PRD 7; SRS 4.1/6/8/9/10 |
+
+Ekspor laporan, integrasi email notifikasi, SLA kompleks, dan fitur di luar MVP tidak dihitung dalam 6 tahap ini.

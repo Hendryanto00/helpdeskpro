@@ -1,9 +1,9 @@
-use laravel::model::{BelongsTo, model};
+use laravel::model::{BelongsTo, HasMany, model};
 use laravel::prelude::Enum;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use super::User;
+use super::{TicketAttachment, User};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -23,4 +23,6 @@ pub struct TicketComment {
     pub updated_at: Timestamp,
     #[belongs_to]
     pub user: BelongsTo<User>,
+    #[has_many(foreign_key = "comment_id")]
+    pub attachments: HasMany<TicketAttachment>,
 }

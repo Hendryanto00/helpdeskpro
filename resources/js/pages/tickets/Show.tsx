@@ -1,4 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
+import { AttachmentList } from '../../components/TicketAttachments';
+import type { TicketAttachment } from '../../components/TicketAttachments';
 import TicketConversation from '../../components/TicketConversation';
 import type { ConversationProps } from '../../components/TicketConversation';
 import { PriorityBadge, StatusBadge, statusLabels, ticketDate } from '../../components/TicketMeta';
@@ -19,6 +21,7 @@ interface Props {
     back_label: string;
     transitions: TicketStatus[];
     comments: ConversationProps['comments'];
+    attachments: TicketAttachment[];
     can_use_internal_notes: boolean;
     histories: {
         id: number;
@@ -46,6 +49,7 @@ export default function Show({
     assignment_histories,
     transitions,
     comments,
+    attachments,
     can_use_internal_notes,
 }: Props) {
     return (
@@ -70,6 +74,7 @@ export default function Show({
                     <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
                         {ticket.description}
                     </p>
+                    <AttachmentList attachments={attachments} />
                 </section>
                 <section aria-labelledby="summary-title" className="rounded-xl border border-slate-200 bg-white p-6">
                     <h2 id="summary-title" className="font-semibold">
