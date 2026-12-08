@@ -19,7 +19,7 @@ export default function Assigned({ tickets }: Props) {
             <div className="mb-6">
                 <h1 className="text-2xl font-semibold">Tiket Ditugaskan</h1>
                 <p className="mt-2 text-sm text-slate-600">
-                    Tiket Assigned, In Progress, Pending, dan Resolved. Total {tickets.total} tiket.
+                    Tiket Assigned, In Progress, Pending, Resolved, dan Reopened. Total {tickets.total} tiket.
                 </p>
             </div>
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">

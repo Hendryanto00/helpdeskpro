@@ -55,6 +55,13 @@ Implementasi tahap 6: Supervisor dapat memulai Assigned → In Progress; petugas
 - Jika masalah belum selesai, requester dapat meminta pembukaan kembali atau petugas berwenang melakukan Reopen.
 - Sistem mencatat aktor, waktu, status sebelumnya, dan status baru.
 
+Implementasi tahap 7:
+- Pelapor pemilik tiket, IT Support aktif yang ditugaskan, dan Supervisor aktif dapat menutup tiket Resolved atau membuka kembali tiket Resolved/Closed.
+- Reopen wajib disertai alasan maksimal 10.000 karakter yang terlihat pada riwayat status. Catatan penutupan opsional.
+- Close mengisi `closed_at` dan mempertahankan `resolved_at`. Reopen mengosongkan kedua timestamp tersebut; histori penyelesaian/penutupan sebelumnya tetap tersimpan dan petugas tidak berubah.
+- Tiket Reopened tampil kembali pada daftar penugasan sesuai cakupan akses. Petugas yang ditugaskan atau Supervisor dapat memulai kembali Reopened → In Progress, lalu alur penanganan biasa berlaku.
+- Semua perubahan memeriksa status form dan izin setelah mengunci tiket; status, timestamp, histori, serta audit disimpan dalam satu transaksi. Tidak ada batas waktu reopen atau auto-close pada implementasi ini.
+
 ## 5. Alur Catatan Tiket
 - Balasan publik dapat dilihat oleh requester dan tim internal yang berwenang.
 - Catatan internal hanya dapat dilihat oleh role internal.
@@ -100,8 +107,9 @@ flowchart TD
 | In Progress | Pending | Petugas | Menunggu informasi/aksi eksternal |
 | Pending | In Progress | Petugas | Pekerjaan dilanjutkan |
 | In Progress | Resolved | Petugas | Solusi dicatat |
-| Resolved | Closed | Requester / petugas berwenang / sistem sesuai kebijakan | Perlu keputusan final |
-| Resolved / Closed | Reopened | Requester dalam batas waktu atau petugas berwenang | Kebijakan perlu dikonfirmasi |
+| Resolved | Closed | Pelapor pemilik tiket / IT Support yang ditugaskan / Supervisor | Konfirmasi manual; closed_at terisi |
+| Resolved / Closed | Reopened | Pelapor pemilik tiket / IT Support yang ditugaskan / Supervisor | Alasan wajib; batas waktu belum diterapkan |
+| Reopened | In Progress | IT Support yang ditugaskan / Supervisor | Penanganan dimulai kembali |
 
 ## 10. Pengecualian
 - Validasi gagal: data tidak disimpan dan pesan kesalahan ditampilkan.

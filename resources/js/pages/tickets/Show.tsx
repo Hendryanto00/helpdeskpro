@@ -4,7 +4,12 @@ import type { TicketCategoryOption, TicketStatus, TicketSummary } from '../../co
 import AppLayout from '../../layouts/AppLayout';
 
 interface Props {
-    ticket: Omit<TicketSummary, 'category'> & { description: string; assignee_id: number | null };
+    ticket: Omit<TicketSummary, 'category'> & {
+        description: string;
+        assignee_id: number | null;
+        resolved_at: string | null;
+        closed_at: string | null;
+    };
     category: TicketCategoryOption;
     requester_name: string;
     assignee_name: string | null;
@@ -84,6 +89,18 @@ export default function Show({
                             <dt className="text-slate-500">Petugas</dt>
                             <dd className="mt-1 font-medium">{assignee_name ?? 'Belum ditugaskan'}</dd>
                         </div>
+                        {ticket.resolved_at && (
+                            <div>
+                                <dt className="text-slate-500">Diselesaikan (WIB)</dt>
+                                <dd className="mt-1 font-medium">{ticketDate(ticket.resolved_at)}</dd>
+                            </div>
+                        )}
+                        {ticket.closed_at && (
+                            <div>
+                                <dt className="text-slate-500">Ditutup (WIB)</dt>
+                                <dd className="mt-1 font-medium">{ticketDate(ticket.closed_at)}</dd>
+                            </div>
+                        )}
                     </dl>
                 </section>
             </div>
@@ -93,7 +110,7 @@ export default function Show({
                         Penanganan tiket
                     </h2>
                     <p className="mt-2 text-sm text-slate-600">
-                        Alasan Pending dan solusi dapat dibaca pelapor pada riwayat status.
+                        Catatan dan alasan perubahan status dapat dibaca pelapor pada riwayat status.
                     </p>
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
                         {transitions.map((status) => (
@@ -112,14 +129,16 @@ export default function Show({
                                                 ? 'Alasan Pending (wajib)'
                                                 : status === 'resolved'
                                                   ? 'Solusi penyelesaian (wajib)'
-                                                  : 'Catatan (opsional)'}
+                                                  : status === 'reopened'
+                                                    ? 'Alasan membuka kembali (wajib)'
+                                                    : 'Catatan (opsional)'}
                                         </label>
                                         <textarea
                                             id={`note-${status}`}
                                             name="note"
                                             rows={4}
                                             maxLength={10000}
-                                            required={status === 'pending' || status === 'resolved'}
+                                            required={['pending', 'resolved', 'reopened'].includes(status)}
                                             aria-invalid={!!errors.note}
                                             aria-describedby={errors.note ? `note-error-${status}` : undefined}
                                             className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -146,9 +165,13 @@ export default function Show({
                                                 ? 'Tunda penanganan'
                                                 : status === 'resolved'
                                                   ? 'Selesaikan tiket'
-                                                  : ticket.status === 'pending'
-                                                    ? 'Lanjutkan penanganan'
-                                                    : 'Mulai penanganan'}
+                                                  : status === 'closed'
+                                                    ? 'Konfirmasi selesai dan tutup tiket'
+                                                    : status === 'reopened'
+                                                      ? 'Buka kembali tiket'
+                                                      : ticket.status === 'pending'
+                                                        ? 'Lanjutkan penanganan'
+                                                        : 'Mulai penanganan'}
                                         </button>
                                     </>
                                 )}

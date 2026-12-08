@@ -11,7 +11,8 @@ pub async fn index(actor: Authenticated<User>) -> laravel::Result<Page> {
             Ticket::status.eq(TicketStatus::Assigned)
                 | Ticket::status.eq(TicketStatus::InProgress)
                 | Ticket::status.eq(TicketStatus::Pending)
-                | Ticket::status.eq(TicketStatus::Resolved),
+                | Ticket::status.eq(TicketStatus::Resolved)
+                | Ticket::status.eq(TicketStatus::Reopened),
         )
         .with((Ticket::category, Ticket::requester, Ticket::assignee));
     if !actor.is_supervisor().await? {

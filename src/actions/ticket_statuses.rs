@@ -20,26 +20,42 @@ pub async fn transition(
             .await?
             .or_abort(404)?;
         actor.authorize(TicketPolicy::view, &ticket).await?;
-        actor.authorize(TicketPolicy::work, &ticket).await?;
+        actor.authorize(TicketPolicy::change_status, &ticket).await?;
         if ticket.status != expected_status {
             invalid!(status => "Status tiket sudah berubah. Muat ulang halaman sebelum mencoba lagi.");
         }
-        if !ticket.work_transitions(actor).await?.contains(&status) {
+        if !ticket.status_transitions(actor).await?.contains(&status) {
             invalid!(status => "Perubahan status ini tidak diizinkan.");
         }
-        if matches!(status, TicketStatus::Pending | TicketStatus::Resolved)
-            && note.as_ref().is_none_or(|note| note.trim().is_empty())
+        if matches!(
+            status,
+            TicketStatus::Pending | TicketStatus::Resolved | TicketStatus::Reopened
+        ) && note.as_ref().is_none_or(|note| note.trim().is_empty())
         {
-            invalid!(note => "Isi alasan Pending atau solusi penyelesaian tiket.");
+            invalid!(note => "Isi alasan Pending, solusi penyelesaian, atau alasan membuka kembali tiket.");
         }
 
         let now = laravel::now().timestamp();
         let resolved_at = if status == TicketStatus::Resolved {
             Some(now)
+        } else if status == TicketStatus::Reopened {
+            None
         } else {
             ticket.resolved_at
         };
-        update!(ticket { status, resolved_at }).await?;
+        let closed_at = if status == TicketStatus::Closed {
+            Some(now)
+        } else if status == TicketStatus::Reopened {
+            None
+        } else {
+            ticket.closed_at
+        };
+        update!(ticket {
+            status,
+            resolved_at,
+            closed_at
+        })
+        .await?;
         create!(TicketStatusHistory {
             ticket_id,
             changed_by: Some(actor.id),

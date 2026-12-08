@@ -95,15 +95,21 @@ pub struct TicketAssignmentHistory {
 pub struct TicketPolicy;
 
 impl Ticket {
-    pub async fn work_transitions(&self, user: &User) -> laravel::Result<Vec<TicketStatus>> {
+    pub async fn status_transitions(&self, user: &User) -> laravel::Result<Vec<TicketStatus>> {
         if !user.is_active {
             return Ok(Vec::new());
         }
         let is_assignee = self.assignee_id == Some(user.id) && user.is_it_support().await?;
+        let is_supervisor = user.is_supervisor().await?;
+        let can_confirm = user.id == self.requester_id || is_assignee || is_supervisor;
         Ok(match self.status {
-            TicketStatus::Assigned if is_assignee || user.is_supervisor().await? => vec![TicketStatus::InProgress],
+            TicketStatus::Assigned | TicketStatus::Reopened if is_assignee || is_supervisor => {
+                vec![TicketStatus::InProgress]
+            }
             TicketStatus::InProgress if is_assignee => vec![TicketStatus::Pending, TicketStatus::Resolved],
             TicketStatus::Pending if is_assignee => vec![TicketStatus::InProgress],
+            TicketStatus::Resolved if can_confirm => vec![TicketStatus::Closed, TicketStatus::Reopened],
+            TicketStatus::Closed if can_confirm => vec![TicketStatus::Reopened],
             _ => Vec::new(),
         })
     }
@@ -143,8 +149,11 @@ impl TicketPolicy {
         Ok(user.is_active && user.is_it_support().await?)
     }
 
-    pub async fn work(user: &User, ticket: &Ticket) -> laravel::Result<bool> {
+    pub async fn change_status(user: &User, ticket: &Ticket) -> laravel::Result<bool> {
         Ok(user.is_active
-            && (user.is_supervisor().await? || (ticket.assignee_id == Some(user.id) && user.is_it_support().await?)))
+            && (user.is_supervisor().await?
+                || (ticket.assignee_id == Some(user.id) && user.is_it_support().await?)
+                || (ticket.requester_id == user.id
+                    && matches!(ticket.status, TicketStatus::Resolved | TicketStatus::Closed))))
     }
 }

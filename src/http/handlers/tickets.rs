@@ -165,7 +165,7 @@ pub async fn show(actor: Authenticated<User>, ticket: Ticket) -> laravel::Result
         .order_by(TicketAssignmentHistory::id)
         .get()
         .await?;
-    let transitions = ticket.work_transitions(&actor).await?;
+    let transitions = ticket.status_transitions(&actor).await?;
     let back_url = if actor.can_view_ticket_queue().await? {
         "/tickets/queue"
     } else {

@@ -109,6 +109,20 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 4 tes tahap 6 dan seluruh 31 tes 
 | TC-TKT-WORK-05 | Alasan Pending/solusi kosong atau catatan melebihi batas | Validasi note gagal; status dan timestamp tidak berubah |
 | TC-TKT-WORK-06 | Tiket selesai ditangani | Tetap terlihat di daftar penugasan sesuai cakupan petugas |
 
+### Penutupan dan Pembukaan Kembali (Tahap 7)
+
+Sumber tes: `tests/ticket_statuses.rs` (4 tes baru; 8 tes status keseluruhan).
+Hasil verifikasi 8 Desember 2026: **Pass** — seluruh 35 tes aplikasi lulus dengan eksekusi serial. TypeScript, lint/format frontend, build produksi, Clippy, dan format Rust lulus. Salinan database tes dibersihkan setelah verifikasi. Pemeriksaan visual browser belum dilakukan.
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-TKT-CLOSE-01 | Pelapor, petugas yang ditugaskan, atau Supervisor menutup tiket Resolved | Closed, closed_at terisi, resolved_at tetap, aktor dan audit tercatat |
+| TC-TKT-CLOSE-02 | Aktor berwenang membuka kembali Resolved/Closed | Alasan wajib tersimpan; Reopened, resolved_at/closed_at kosong, petugas tetap |
+| TC-TKT-CLOSE-03 | Tiket Closed lalu Reopened | Closed hilang dari daftar penugasan; Reopened muncul kembali sesuai cakupan petugas |
+| TC-TKT-CLOSE-04 | Petugas/Supervisor memulai Reopened lalu petugas menyelesaikan | In Progress → Resolved; timestamp penyelesaian baru terisi |
+| TC-TKT-CLOSE-05 | Pengguna lain atau pelapor mencoba memulai penanganan | Pengguna lain 404; pelapor tidak dapat memulai pekerjaan |
+| TC-TKT-CLOSE-06 | Alasan kosong/terlalu panjang, form kedaluwarsa, atau transisi ilegal | Ditolak tanpa mengubah timestamp, status, histori, atau audit |
+
 ## 5. Test Case — Aset
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
