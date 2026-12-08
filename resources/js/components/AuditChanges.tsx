@@ -63,6 +63,22 @@ const labels: Record<string, string> = {
     ticket_id: 'ID tiket',
     comment_id: 'ID pesan',
 };
+
+const displayValue = (value: unknown): string => {
+    if (
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean' ||
+        typeof value === 'bigint'
+    ) {
+        return String(value);
+    }
+
+    if (value === null) return 'null';
+
+    return JSON.stringify(value) ?? 'Tidak tersedia';
+};
+
 const record = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
 const label = (key: string) => labels[key] ?? key.replaceAll('_', ' ').replace(/^./, (letter) => letter.toUpperCase());
@@ -81,7 +97,13 @@ function rows(value: unknown, roleNames: Record<string, string>, subject: string
             if (item === null || item === undefined || item === '') return 'Belum diisi';
             if (typeof item === 'boolean')
                 return field === 'is_active' ? (item ? 'Aktif' : 'Nonaktif') : item ? 'Ya' : 'Tidak';
-            if (field === 'role_ids') return roleNames[String(item)] ?? `Role #${String(item)} (tidak tersedia)`;
+            if (field === 'role_ids') {
+                const roleId = typeof item === 'string' || typeof item === 'number' ? String(item) : null;
+
+                return roleId
+                    ? (roleNames[roleId] ?? `Role #${roleId} (tidak tersedia)`)
+                    : `Role ${displayValue(item)} (tidak tersedia)`;
+            }
             if (typeof item === 'string') {
                 const options: Record<string, string> =
                     field === 'condition'
@@ -103,7 +125,7 @@ function rows(value: unknown, roleNames: Record<string, string>, subject: string
                         timeZone: 'Asia/Jakarta',
                     }).format(new Date(item));
             }
-            return String(item);
+            return displayValue(item);
         };
         return [
             {
