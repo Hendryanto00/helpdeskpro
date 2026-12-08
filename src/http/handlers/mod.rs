@@ -1,4 +1,6 @@
+pub mod asset_archives;
 pub mod asset_categories;
+pub mod assets;
 pub mod assigned_tickets;
 pub mod dashboard;
 pub mod locations;

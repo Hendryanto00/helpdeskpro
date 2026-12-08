@@ -32,10 +32,10 @@ pub struct LocationInput {
 }
 
 #[derive(Serialize)]
-struct ParentOption {
-    id: u64,
-    label: String,
-    is_active: bool,
+pub(crate) struct ParentOption {
+    pub id: u64,
+    pub label: String,
+    pub is_active: bool,
 }
 
 pub async fn index(actor: Authenticated<User>, Query(filters): Query<Filters>) -> laravel::Result<Page> {
@@ -163,7 +163,7 @@ fn is_descendant(locations: &[Location], mut candidate: Option<u64>, ancestor_id
     false
 }
 
-async fn parent_options(exclude: Option<u64>) -> laravel::Result<Vec<ParentOption>> {
+pub(crate) async fn parent_options(exclude: Option<u64>) -> laravel::Result<Vec<ParentOption>> {
     let locations = Location::query()
         .order_by(Location::name)
         .order_by(Location::id)

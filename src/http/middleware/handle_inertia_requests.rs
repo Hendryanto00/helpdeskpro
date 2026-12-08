@@ -30,6 +30,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             can_manage_ticket_categories => can_manage_users,
             can_view_ticket_queue,
             can_manage_asset_masters,
+            can_view_assets => can_manage_asset_masters || can_view_ticket_queue,
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })

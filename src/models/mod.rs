@@ -1,3 +1,4 @@
+mod asset;
 mod asset_category;
 mod location;
 mod role;
@@ -7,6 +8,7 @@ mod ticket_category;
 mod ticket_comment;
 mod user;
 
+pub use asset::{Asset, AssetCondition, AssetHistory, AssetPolicy, AssetStatus};
 pub use asset_category::{AssetCategory, AssetCategoryFactory, AssetCategoryPolicy};
 pub use location::{Location, LocationFactory, LocationPolicy};
 pub use role::Role;

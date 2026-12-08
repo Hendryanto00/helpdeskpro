@@ -183,6 +183,8 @@ Hasil verifikasi 8 Desember 2026: **Pass** — 10 tes tahap 10 dan seluruh 56 te
 | TC-AST-08 | Aset pada tiket | Pilih aset aktif saat membuat tiket | Relasi tiket-aset tersimpan |
 | TC-AST-09 | Aset arsip pada tiket | Coba pilih aset arsip | Pilihan ditolak |
 
+Implementasi pengujian pengelolaan aset tersedia di `tests/assets.rs`; cakupan meliputi pembuatan/perubahan dan histori, pencarian/filter/pagination, arsip dengan alasan, serta otorisasi dan larangan mengarsipkan aset yang masih ditugaskan.
+
 ## 6. Test Case — Dashboard, Notifikasi, dan Audit
 
 | ID | Skenario | Langkah ringkas | Hasil yang diharapkan |
